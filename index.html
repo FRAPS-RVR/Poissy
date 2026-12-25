@@ -2,8 +2,9 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
+<meta name="version" content="20261225211328">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
 <script>{let i=null;try{i=localStorage.getItem('icone')}catch{}const l=document.createElement('link');l.rel='apple-touch-icon';l.href=/^data:image\/png;base64,/.test(i||'')?i:'icone.png';document.head.append(l)}</script>
 
@@ -270,6 +271,9 @@ function fonds(){document.body.style.overflow='hidden';$('#sheet').innerHTML='<d
 document.addEventListener('change',ev=>{const f=ev.target.files?.[0];if(!f)return;if(ev.target.id==='ph')cadreIcone(f);else if(ev.target.id==='pf')cadreFond(f)});
 function relieIci(){$('#nav').hidden=true;$('#app').innerHTML='<div class="top"><h1>Poissy</h1><p>Ce téléphone n’est pas relié.</p></div><form class="sec" id="lf" style="display:grid"><h3 style="margin:0">Colle ton lien Poissy</h3><input id="lu" type="text" autocomplete="off" autocapitalize="off" aria-label="Lien Poissy"><button class="btn pale">Relier</button></form><p class="mut">Le lien se crée dans la page Google de Poissy, en bas de l’accueil.</p>'}
 document.addEventListener('submit',ev=>{if(ev.target.id!=='lf')return;const h=($('#lu').value.split('#')[1]||'').trim();history.replaceState(null,'','#'+h);link()?load():toast('Ce lien n’est pas complet.')});
+/* Mise à jour : compare avec la version en ligne et recharge une seule fois, jamais pendant une saisie. */
+async function maj(){try{const q=/name="version" content="(\d+)"/,ici=q.exec(document.head.innerHTML)?.[1],t=await(await fetch(location.pathname,{cache:'reload',credentials:'omit'})).text(),la=q.exec(t)?.[1];if(!la||!ici||la<=ici||sessionStorage.getItem('maj')===la||$('#sheet').innerHTML||$('#wk')?.value)return;sessionStorage.setItem('maj',la);location.reload()}catch{}}
+if(!GAS){maj();document.addEventListener('visibilitychange',()=>{if(!document.hidden)maj()})}
 if(GAS)load();else if(!link())relieIci();else if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)load();else installe();
 }
 </script></body></html>
