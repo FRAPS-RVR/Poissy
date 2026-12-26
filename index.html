@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261226052000">
+<meta name="version" content="20261226054500">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -117,7 +117,7 @@ function program(e,room){
 }
 function book(t,room){
  const h={push:'## Push',pull:'## Pull',legs:'## Jambes'}[t],L=D.carnet,i=L.findIndex(l=>l.trim()===h);if(!h||i<0)return[];
- const out=[];let on=false;for(const l of L.slice(i+1)){if(/^## /.test(l))break;if(/^\|/.test(l)){on=true;const c=l.split('|').slice(1,-1).map(x=>x.trim());if(c[0]==='Exercice'||/^-+$/.test(c[0]))continue;out.push({n:c[0].replace(/^\d+\.\s*/,''),t:c[1+Math.max(0,rooms().findIndex(r=>r[0]===room))]||''})}else if(on&&!l.trim())break}
+ const out=[];let on=false;for(const l of L.slice(i+1)){if(/^## /.test(l))break;if(/^\|/.test(l)){on=true;const c=l.split('|').slice(1,-1).map(x=>x.trim());if(c[0]==='Exercice'||/^-+$/.test(c[0]))continue;const t=c[1+Math.max(0,rooms().findIndex(r=>r[0]===room))]||'',m=t.match(/^(?:([^:\d]{2,24}?)\s*:\s*)?(\d+(?:[.,]\d+)?\s*kg\s+[—-]\s+\d+\s*[×x]\s*\d+)(?:\s*\((.+)\))?$/);out.push({n:c[0].replace(/^\d+\.\s*/,''),t:m?m[2]:t,o:m?[m[1],m[3]].filter(Boolean).join(', '):''})}else if(on&&!l.trim())break}
  return out;
 }
 const kg=s=>Number(s.replace(',','.'));
@@ -147,7 +147,7 @@ function rig(t,items){
 const poster=(t,hd,w,n,mid,btn)=>`<section class="poster" data-t="${t}">${hd}<p class="w">${w}</p>${btn?petit('home'):''}<h2 class="${n.length>7?'l':''}">${esc(n)}</h2>${mid}${btn}</section>`;
 const seg=(items,cur,act,c='')=>`<div class="seg ${c}">${items.map(([k,l])=>`<button data-${act}="${esc(k)}" aria-pressed="${k===cur}">${esc(l)}</button>`).join('')}</div>`;
 const exs=l=>l.map(x=>{const p=parts(x.t),q=p[0].match(/^(\d+(?:[.,]\d+)?\s*kg)(?:\s+(.{1,14}))?$/),r=p.length===2&&/^\d+\s*[×x]\s*\d+(\s*s)?$/.test(p[1]);
- if(q&&r)return `<div class="ex"><b>${esc(x.n)}${q[2]?`<br><span class="mut">${esc(q[2])}</span>`:''}</b><div class="q">${esc(q[1])}<small>${esc(p[1])}</small></div></div>`;
+ if(q&&r)return `<div class="ex"><b>${esc(x.n)}${q[2]||x.o?`<br><span class="mut">${esc(cap(q[2]||x.o))}</span>`:''}</b><div class="q">${esc(q[1])}<small>${esc(p[1])}</small></div></div>`;
  if(p.length===1&&/^\d+\s*[×x]\s*\d+(\s*s)?$/.test(p[0]))return `<div class="ex"><b>${esc(x.n)}</b><div class="q">${esc(p[0])}</div></div>`;
  return `<div class="ex"><b>${esc(x.n)}</b><p class="clamp" data-open>${x.t?esc(cap(p.join(', '))):'Cible non renseignée'}</p></div>`}).join('');
 const head=(t,p)=>`<div class="top rh"><h1>${t}</h1><p>${p}</p>${petit(page)}</div>`;
