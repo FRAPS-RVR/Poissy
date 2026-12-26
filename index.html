@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261226120500">
+<meta name="version" content="20261226133000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -158,7 +158,7 @@ function when(e){const g=gap(e.start,Date.now());return (g===0?'Aujourd’hui':g
 /* Programme : d'abord les notes de l'agenda, sinon les tableaux du carnet maître. */
 function program(e,room){
  const b={};let k=null;for(const l of plain(e.notes).split(/\r?\n/)){const m=l.trim().match(/^\[POISSY ([A-ZÀ-Ý-]+)\]$/i);if(m)b[k=m[1].toUpperCase()]=[];else if(l.trim()==='[/POISSY]')k=null;else if(k&&l.trim())b[k].push(l.trim().replace(/^[-•*]\s*/,''))}
- if(b[room]?.length)return {from:'agenda',items:b[room].map(l=>{const [n,...r]=l.split(/\s+—\s+/);return {n,t:r.join(' — ')}})};
+ if(b[room]?.length)return {from:'agenda',items:b[room].map(l=>{const [n,...r]=l.split(/\s+—\s+/),t=r.join(' — '),c=t.match(/^(.*\d\s*[×x]\s*\d+(?:\s*s)?)[\s,]+\(?(si .+?)\)?$/i);return {n,t:c?c[1]:t,o:c?c[2]:''}})};
  return {from:'carnet',items:book(type(e),room)};
 }
 function book(t,room){
