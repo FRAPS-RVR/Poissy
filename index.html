@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261226055000">
+<meta name="version" content="20261226060000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -124,7 +124,7 @@ const kg=s=>Number(s.replace(',','.'));
 function weights(){const m=new Map();for(const r of D.sport){const x=/^\s*(poids|pesée)/i.test(r[2]||'')&&r[2].match(/(\d{2,3}(?:[.,]\d+)?)\s*kg/i);const d=(r[0]||'').match(/(\d+)\/(\d+)\/(\d{4})/);if(x&&d&&kg(x[1])>=40)m.set(d[3]+'-'+d[2].padStart(2,0)+'-'+d[1].padStart(2,0),{v:kg(x[1]),fast:/à jeun/i.test(r[2])})}return [...m].map(([d,o])=>({d,...o})).sort((a,b)=>a.d<b.d?-1:1)}
 function nights(){return D.sport.filter(r=>/^sommeil/i.test(r[2]||'')).map(night).reverse()}
 const sleep=()=>nights()[0];
-function night(r){const g=x=>(r[2].match(x)||[])[1];return {day:r[0],dur:g(/environ (\d+\s*h\s*\d*)/i),score:g(/score (\d+)/i),hrv:g(/HRV (\d+)/i),fc:g(/FC min (\d+)/i),deep:g(/profond (\d+\s*h\s*\d*)/i),all:r[2]}}
+function night(r){const g=x=>(r[2].match(x)||[])[1];return {day:r[0],de:g(/nuit du (\d+(?:er)? au \d+)/i),dur:g(/environ (\d+\s*h\s*\d*)/i),score:g(/score (\d+)/i),hrv:g(/HRV (\d+)/i),fc:g(/FC min (\d+)/i),deep:g(/profond (\d+\s*h\s*\d*)/i),all:r[2]}}
 function menus(){const out=[];for(const e of D.events)if(/cookidoo/i.test(e.title))for(const l of plain(e.notes).split(/\n/)){const m=l.match(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+(\d{1,2})\s*:\s*(.+)$/i);if(!m)continue;const base=Date.parse(iso(e.start)+'T12:00:00Z');for(let i=-7;i<9;i++){const d=new Date(base+i*864e5);if(+fmt(d,{day:'numeric'})===+m[2]&&fmt(d,{weekday:'long'})===m[1].toLowerCase()){out.push({d:iso(d),at:d,txt:m[3].replace(/\.$/,'')});break}}}return out.sort((a,b)=>a.d<b.d?-1:1)}
 const room=e=>S.rooms?.[key(e)]||S.last||R1(),rn=r=>(rooms().find(x=>x[0]===r)||[r,r])[1];
 let saver;const keep=()=>{clearTimeout(saver);saver=setTimeout(()=>api('saveState',JSON.stringify(S)).catch(()=>toast('Brouillon non sauvegardé. Garde l’appli ouverte.')),400)};
@@ -162,7 +162,7 @@ function home(){
  else h+=poster('other',hd,'Rien dans les 14 prochains jours','Repos','','');h+=err;
  if(S.draft)h+=`<button class="btn pale next" data-resume>Reprendre la séance ${esc(S.draft.name)}</button>`;else if(done&&!live&&S.sent!==key(done))h+=`<button class="btn next" data-bilan="${esc(key(done))}">Faire le bilan ${esc(name(done))} du jour</button>`;
  h+='<div class="week">';for(let i=0;i<7;i++){const d=now+i*864e5,s=all.filter(e=>sport(e)&&iso(e.start)===iso(d));h+=`<button class="day ${i?'':'now'}" data-day="${iso(d)}" aria-label="${esc(fmt(d,{weekday:'long',day:'numeric'})+(s.length?', '+s.map(name).join(', '):', repos'))}">${fmt(d,{weekday:'short'}).replace('.','')}<b>${fmt(d,{day:'numeric'})}</b>${s.map(e=>`<i data-t="${type(e)}"></i>`).join('')||'<i class="o"></i>'}</button>`}h+='</div>';
- h+=`<div class="two"><button class="sec" data-go="sante"><h3>Poids</h3><span class="n v">${w?num(w.v)+'<small>kg</small>':'?'}</span><p class="mut">${w?(w.d===iso(now)?'Aujourd’hui':'Le '+fmt(w.d+'T12:00:00Z',{day:'numeric',month:'short'})):'Aucune pesée'}</p></button><button class="sec" data-go="sante" data-h="nuit"><h3>Sommeil</h3><span class="n v">${z?.dur?esc(z.dur.replace(/\s/g,'')):'?'}</span><p class="mut">${z?.score?'Score '+esc(z.score):'Non renseigné'}</p></button></div>`;
+ h+=`<div class="two"><button class="sec" data-go="sante"><h3>Poids</h3><span class="n v">${w?num(w.v)+'<small>kg</small>':'?'}</span><p class="mut">${w?(w.d===iso(now)?'Aujourd’hui':'Le '+fmt(w.d+'T12:00:00Z',{day:'numeric',month:'short'})):'Aucune pesée'}</p></button><button class="sec" data-go="sante" data-h="nuit"><h3>Sommeil</h3><span class="n v">${z?.dur?esc(z.dur.replace(/\s/g,'')):'?'}</span><p class="mut">${z?'Nuit '+esc(z.de?'du '+z.de:'notée le '+z.day.slice(0,5))+(z.score?'<br>Score '+esc(z.score):''):'Non renseigné'}</p></button></div>`;
  if(rdv.length)h+='<div class="sec"><h3>À ne pas rater</h3>'+rdv.map(e=>`<div class="ev"><time>${hm(e.start)}</time><div><b>${esc(e.title.replace(/⭐️?\s*/,''))}</b><span class="mut">${esc(when(e).split(' à ')[0])}</span></div></div>`).join('')+'</div>';
  const di=diet();if(di){const G=goals();h+=`<button class="sec" data-go="repas"><h3>Mangé aujourd’hui</h3><span class="n v">${nf(di.k)}<small>kcal</small></span><p class="mut">${nf(di.p)} g de protéines sur ${G.p}</p></button>`}
  if(m)h+=`<button class="sec" data-go="repas"><h3>Au menu ${m.d===iso(now)?'aujourd’hui':fmt(m.at,{weekday:'long'})}</h3>${meal(m.txt)}</button>`;
