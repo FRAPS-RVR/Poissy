@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261226054500">
+<meta name="version" content="20261226055000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -117,7 +117,7 @@ function program(e,room){
 }
 function book(t,room){
  const h={push:'## Push',pull:'## Pull',legs:'## Jambes'}[t],L=D.carnet,i=L.findIndex(l=>l.trim()===h);if(!h||i<0)return[];
- const out=[];let on=false;for(const l of L.slice(i+1)){if(/^## /.test(l))break;if(/^\|/.test(l)){on=true;const c=l.split('|').slice(1,-1).map(x=>x.trim());if(c[0]==='Exercice'||/^-+$/.test(c[0]))continue;const t=c[1+Math.max(0,rooms().findIndex(r=>r[0]===room))]||'',m=t.match(/^(?:([^:\d]{2,24}?)\s*:\s*)?(\d+(?:[.,]\d+)?\s*kg\s+[—-]\s+\d+\s*[×x]\s*\d+)(?:\s*\((.+)\))?$/);out.push({n:c[0].replace(/^\d+\.\s*/,''),t:m?m[2]:t,o:m?[m[1],m[3]].filter(Boolean).join(', '):''})}else if(on&&!l.trim())break}
+ const out=[];let on=false;for(const l of L.slice(i+1)){if(/^## /.test(l))break;if(/^\|/.test(l)){on=true;const c=l.split('|').slice(1,-1).map(x=>x.trim());if(c[0]==='Exercice'||/^-+$/.test(c[0]))continue;const t=c[1+Math.max(0,rooms().findIndex(r=>r[0]===room))]||'',m=t.match(/^(?:([^:\d]{2,24}?)\s*:\s*)?(\d+(?:[.,]\d+)?\s*kg\s+[—-]\s+\d+\s*[×x]\s*\d+)(?:\s*\((.+)\))?$/);out.push({n:c[0].replace(/^\d+\.\s*/,''),t:m?m[2]:t,o:m&&m[1]||''})}else if(on&&!l.trim())break}
  return out;
 }
 const kg=s=>Number(s.replace(',','.'));
