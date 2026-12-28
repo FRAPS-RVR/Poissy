@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261228170000">
+<meta name="version" content="20261228171500">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -509,7 +509,7 @@ function bilan(){const d=S.draft;if(!d.end)complete();document.body.style.overfl
 function redo(i){if(ticks(S.draft)){S.draft.t0||=Date.now();S.draft.t1=Date.now()}const d=S.draft;$('#x'+i).outerHTML=block(d.ex[i],i);$('#cnt').textContent=count(d);$('#prog').innerHTML=prog(d);keep()}
 /* Chrono de repos, lancé quand une série est cochée pendant la séance. */
 let rest=0,tick;function endRest(){clearInterval(tick);rest=0;$('#rest').innerHTML=''}
-function goRest(x){rest=Date.now()+(x?.rp||90)*1e3;clearInterval(tick);$('#rest').innerHTML='<div class="rest"><div><div><span id="rl">Repos</span><br><b id="rt"></b></div><button data-rest="-15" aria-label="Moins 15 secondes">−15</button><button data-rest="15" aria-label="Plus 15 secondes">+15</button><button data-rest="0">Passer</button></div></div>';let vu=0;const f=()=>{const n=Math.ceil((rest-Date.now())/1e3);if(n<-60)return endRest();$('#rt').textContent=n>0?Math.floor(n/60)+':'+String(n%60).padStart(2,0):'0:00';if(n<=0){if(!vu){vu=1;navigator.vibrate?.(1000)}$('#rl').textContent='À toi'}else vu=0};f();tick=setInterval(f,250)}
+function goRest(x){rest=Date.now()+(x?.rp||90)*1e3;clearInterval(tick);$('#rest').innerHTML='<div class="rest"><div><div><span id="rl">Repos</span><br><b id="rt"></b></div><button data-rest="-15" aria-label="Moins 15 secondes">−15</button><button data-rest="15" aria-label="Plus 15 secondes">+15</button><button data-rest="0">Passer</button></div></div>';let vu=0;const f=()=>{const n=Math.ceil((rest-Date.now())/1e3);if(n<-2)return endRest();$('#rt').textContent=n>0?Math.floor(n/60)+':'+String(n%60).padStart(2,0):'0:00';if(n<=0){if(!vu){vu=1;navigator.vibrate?.(1000)}$('#rl').textContent='À toi'}else vu=0};f();tick=setInterval(f,250)}
 /* Écran allumé tant que la séance est ouverte à l'écran. Il peut s'éteindre à nouveau si la séance est fermée, ou après 20 min sans toucher le téléphone. Sans effet si l'iPhone refuse (mode économie d'énergie). */
 let eveil=null,eveilDem=0,touche=Date.now();
 async function resteAllume(){if(document.hidden||!$('#sheet [data-ck]')||Date.now()-touche>12e5){const w=eveil;eveil=null;w?.release().catch(()=>{});return}
