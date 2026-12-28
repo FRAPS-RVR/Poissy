@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261229080000">
+<meta name="version" content="20261229090000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -931,7 +931,7 @@ const poidsC=i=>PIECES[i].r===5?1:Math.max(PIECES[i].v,2)**-1.5,pioche=T=>{let x
 /* Ordre de tirage : mélangé une fois pour toutes, donc jamais de double et la même collection à chaque ouverture. */
 const TIRAGE=(()=>{let s=2265;const o=PIECES.map((_,i)=>i).filter(i=>!PIECES[i].x).sort((a,b)=>(PIECES[a].r===5)-(PIECES[b].r===5)),al=()=>(s=s*48271%2147483647)/2147483647;const NB=o.length-40;for(const [a,b] of [[0,NB],[NB,o.length]])for(let i=b-1;i>a;i--){const j=a+Math.floor(al()*(i-a+1));[o[i],o[j]]=[o[j],o[i]]}return o})();
 /* Ce qui donne une carte. Muscu, une carte au plus par exercice et par séance : bronze tous les 3 répétitions gagnées par série sur la même charge, argent pour une charge jamais faite, or et icône quand elle passe un palier de 20 ou 50 % au-dessus de la première notée. Course : bronze tous les 10 km cumulés, argent pour la plus longue (un km entier de plus), or à 10 et 15 km, icône à 21 km. */
-const REGLES=['Chaque sortie de course, 3 répétitions de plus par série sur la même charge, ou 12 tonnes soulevées sur un exercice.','Objectifs qui se refont : charge jamais faite, sortie à 140 bpm ou moins, un kilo perdu.','Objectifs uniques : nouvelle distance, allure tenue, charge à +25, 50 ou 75 % de tes débuts, défis.','','Les plus gros objectifs uniques : semi-marathon, 10 km à 5:15 par km, charge doublée, 1000 tonnes en tout, 120 kg au développé couché, 75 kg sur la balance.'];
+const REGLES=['Chaque sortie de course, 3 répétitions de plus par série sur la même charge, ou 12 tonnes soulevées sur un exercice.','Objectifs qui se refont : charge jamais faite, sortie à 140 bpm ou moins, un kilo perdu.','Objectifs uniques : nouvelle distance, allure tenue, charge à +25, 50 ou 75 % de tes débuts, défis.','','Les plus gros objectifs uniques : semi-marathon, 10 km à 5:15 par km, charge doublée, 1000 tonnes en tout, 100 puis 120 kg au développé couché, 75 kg sur la balance.'];
 /* Objectifs uniques : [clé, libellé, rareté, famille, mesure, seuil]. Un seul point d'entrée, pour l'écran Objectifs comme pour les cartes.
    Les paliers d'une même famille passés le même jour donnent une seule carte, la plus rare. */
 const POIDS=75,allu=p=>Math.floor(p/60)+':'+String(p%60).padStart(2,0),FAM=['Distance','Allure tenue','Cœur tranquille','Durée','Kilomètres','Sorties','Séances','Semaines','Tonnes','Développé couché','Jours spéciaux','Mois pleins','Sommeil'];
@@ -952,7 +952,7 @@ const OBJ=(()=>{const O=[],n=x=>String(x).replace('.',','),r=(v,o,i)=>i!=null&&v
  a(8,'tj',[4,6,8,10,12,15],x=>x+' tonnes en un jour',12);
  a(8,'ts',[10,15,20,25,30,40],x=>x+' tonnes dans la semaine',25);
  a(8,'tt',[25,50,100,200,300,500,750,1000],x=>x+' tonnes en tout',100,1000);
- a(9,'dc',[85,90,95,100,105,110,115,120],x=>x+' kg au développé couché',90,120);
+ a(9,'dc',[85,90,95],x=>x+' kg au développé couché',90);a(9,'dc',[100],x=>x+' kg au développé couché',90,100);a(9,'dc',[105,110,115,120],x=>x+' kg au développé couché',90,120);
  for(const [d,l] of [['01-01','le jour de l’an'],['02-14','à la Saint-Valentin'],['04-01','un 1er avril'],['05-01','le jour de la fête du Travail'],['05-08','un 8 mai'],['06-21','le jour de l’été'],['07-14','un 14 juillet'],['08-15','un 15 août'],['10-31','à Halloween'],['11-11','un 11 novembre'],['12-21','le jour de l’hiver'],['12-24','le jour du réveillon'],['12-25','à Noël'],['12-31','le 31 décembre']])O.push(['j|'+d,'Séance '+l,3,10,'jour',d]);
  O.push(['j|v13','Séance un vendredi 13',3,10,'jour','v13'],['j|dbl','Salle et course le même jour',3,10,'jour','dbl'],['j|tri','Salle, course et 10 km le même jour',3,10,'jour','tri']);
  ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'].forEach((l,i)=>O.push(['j|c'+i,'Courir un '+l,2,10,'jour','c'+i]));
