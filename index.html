@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261228190000">
+<meta name="version" content="20261228193000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -588,24 +588,28 @@ function fonds(){document.body.style.overflow='hidden';$('#sheet').innerHTML='<d
 document.addEventListener('change',ev=>{const f=ev.target.files?.[0];if(!f)return;if(ev.target.id==='ph')cadreIcone(f);else if(ev.target.id==='pf')(fk==='charge'?cadreCharge:/^(bas|seance)/.test(fk)?cadreBas:cadreFond)(f)});
 function relieIci(){$('#nav').hidden=true;$('#app').innerHTML='<div class="top"><h1>Poissy</h1><p>Ce téléphone n’est pas relié.</p></div><form class="sec" id="lf" style="display:grid"><h3 style="margin:0">Colle ton lien Poissy</h3><input id="lu" type="text" autocomplete="off" autocapitalize="off" aria-label="Lien Poissy"><button class="btn pale">Relier</button></form><p class="mut">Le lien se crée dans la page Google de Poissy, en bas de l’accueil.</p>'}
 document.addEventListener('submit',ev=>{if(ev.target.id!=='lf')return;const h=($('#lu').value.split('#')[1]||'').trim();history.replaceState(null,'','#'+h);link()?load():toast('Ce lien n’est pas complet.')});
-/* Chargement : on marche dans le tunnel (symétrique : slogan puis effectif sur les deux murs, emblème au sol), les portes vitrées s'ouvrent quand les données sont là et on débouche sur la pelouse.
+/* Chargement : on marche dans le tunnel (symétrique : logo, slogan puis effectif sur les deux murs, logo au sol), les portes vitrées s'ouvrent quand les données sont là et on débouche sur la pelouse.
    Tout est dessiné ici, en mètres. Une seule position pour tout le décor : c'est ce qui donne la vraie sensation d'avancer. */
 let tun=null;
 function tunnel(){
  const X=2,HT=2.9,OX=1.72,OH=2.42,EY=1.65,LONG=36,box=document.createElement('div'),cv=document.createElement('canvas'),c=cv.getContext('2d');if(!c)return null;
  box.id='tun';box.innerHTML='<p>Je charge ta journée…</p>';box.prepend(cv);document.body.append(box);
  const toile=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;f(k.getContext('2d'));return k},st=Object.values(JO).map(j=>String(j[1]));
- let N=[],tit=null,emb=null,slo=null,img=null;const ph=!GAS&&fond('charge');if(ph){const i=new Image();i.onload=()=>img=i;i.src=ph}
+ let N=[],tit=null,emb=null,emw=null,slo=null,img=null;const ph=!GAS&&fond('charge');if(ph){const i=new Image();i.onload=()=>img=i;i.src=ph}
  const F='"Sofia Sans Extra Condensed","Avenir Next Condensed",Impact,sans-serif';
- const arc=(g,m,r,a0,pas,bas)=>[...m].forEach((l,i)=>{const a=a0+(i-(m.length-1)/2)*pas;g.save();g.rotate(bas?-a:a);g.translate(0,bas?r:-r);g.fillText(l,0,0);g.restore()});
+ /* Texte en arc : l'écart entre les lettres s'ajuste pour couvrir l'angle voulu. */
+ const arc=(g,m,r,ang,bas)=>{const L=[...m].map(l=>g.measureText(l).width),e=(ang*r-L.reduce((a,b)=>a+b,0))/(m.length-1);let x=-ang*r/2;[...m].forEach((l,i)=>{const a=(x+L[i]/2)/r;x+=L[i]+e;g.save();g.rotate(bas?-a:a);g.translate(0,bas?r:-r);g.fillText(l,0,0);g.restore()})};
  const ecrit=()=>{const L=EQ.split('|').map(p=>p.split(':'));N=[];for(const [x,m] of L)N.push(toile(400,460,g=>{g.textAlign='center';g.fillStyle=st.includes(x)?'#FF4A5C':'#F2F4FA';g.font='900 400px '+F;g.fillText(x,200,320,384);g.fillStyle='#F2F4FA';g.font='900 100px '+F;g.fillText(m.toUpperCase(),200,436,392)}));
   tit=toile(900,200,g=>{g.textAlign='center';g.fillStyle='#fff';g.font='900 210px '+F;g.fillText('POISSY',450,176)});
   slo=toile(420,520,g=>{g.textAlign='center';g.fillStyle='#F2F0EA';g.font='900 176px '+F;['ICI','C’EST','PARIS'].forEach((m,k)=>g.fillText(m,210,150+k*165,410))});
-  /* Emblème rond, posé au sol. */
-  emb=toile(544,544,g=>{g.translate(272,272);
-   const rond=(r,col)=>{g.fillStyle=col;g.beginPath();g.arc(0,0,r,0,7);g.fill()};rond(270,'#B9BDC8');rond(254,'#0C1A4A');rond(162,'#D9DCE4');rond(150,'#0E2260');
-   g.save();g.beginPath();g.arc(0,0,150,0,7);g.clip();const tour=(e,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(-9-e,-160);g.quadraticCurveTo(-22-e,20,-112-e,150);g.lineTo(112+e,150);g.quadraticCurveTo(22+e,20,9+e,-160);g.fill()};tour(9,'#E9EAEE');tour(0,'#D3213A');g.fillStyle='#E9EAEE';g.fillRect(-60,34,120,9);g.fillRect(-34,-30,68,7);g.beginPath();g.arc(0,160,62,0,7);g.fill();g.fillStyle='#0E2260';g.beginPath();g.arc(0,160,53,0,7);g.fill();g.restore();
-   g.fillStyle='#F2F4FA';g.textAlign='center';g.font='900 92px '+F;arc(g,'POISSY',176,0,.27);g.font='900 50px '+F;arc(g,'ICI C’EST PARIS',224,0,.115,1)})};
+  /* Logo du PSG, comme dans le tunnel du Parc : au sol, et sur les murs avec un halo bleu. */
+  emb=toile(544,544,g=>{g.translate(272,272);const rond=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()},B='#E8E6E3',M='#0B1A4C';rond(0,0,270,B);rond(0,0,253,M);
+   g.save();g.beginPath();g.arc(0,0,150,0,7);g.clip();const tour=(e,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(-14-e,-160);g.bezierCurveTo(-20-e,-70,-52-e,20-e,-140,78-e);g.lineTo(-140,160);g.lineTo(140,160);g.lineTo(140,78-e);g.bezierCurveTo(52+e,20-e,20+e,-70,14+e,-160);g.fill()};tour(10,B);tour(0,'#DA1F33');g.fillStyle=B;g.fillRect(-60,-3,120,7);rond(0,98,72,B);rond(0,98,60,M);g.restore();
+   g.strokeStyle=B;g.lineWidth=14;g.beginPath();g.arc(0,0,150,0,7);g.stroke();
+   /* fleur de lys */
+   g.fillStyle='#C99A3B';g.beginPath();g.moveTo(0,58);g.quadraticCurveTo(20,80,5,101);g.lineTo(-5,101);g.quadraticCurveTo(-20,80,0,58);g.fill();for(const k of [-1,1]){g.beginPath();g.moveTo(k*6,101);g.quadraticCurveTo(k*12,78,k*27,82);g.quadraticCurveTo(k*38,88,k*31,99);g.quadraticCurveTo(k*28,92,k*22,94);g.quadraticCurveTo(k*17,97,k*16,103);g.fill()}g.fillRect(-15,103,30,5);g.beginPath();g.moveTo(-6,110);g.lineTo(6,110);g.lineTo(0,126);g.fill();
+   g.fillStyle=B;g.textAlign='center';const O='"Avenir Next",Montserrat,Inter,Arial,sans-serif';g.font='800 84px '+O;arc(g,'PARIS',175,1.86);g.font='700 35px '+O;arc(g,'SAINT-GERMAIN',223,1.75,1)});
+  emw=toile(700,700,g=>{const q=g.createRadialGradient(350,350,255,350,350,348);q.addColorStop(0,'#D8F1FF');q.addColorStop(.25,'#5FB0FF');q.addColorStop(.55,'#1F62E077');q.addColorStop(1,'#1F62E000');g.fillStyle=q;g.fillRect(0,0,700,700);g.drawImage(emb,78,78)})};
  ecrit();document.fonts?.load('900 90px "Sofia Sans Extra Condensed"').then(ecrit,()=>{});
  /* Tribune : rangées de spectateurs, allées et bandeau lumineux. */
  const tri=toile(1400,300,g=>{g.fillStyle='#0C1334';g.fillRect(0,0,1400,300);const Q=['#1D2F72','#1D2F72','#27408F','#2F4597','#16245C'],Qr=['#C21F38','#D72A42','#A81B33','#C21F38','#E8485C'];for(let y=6;y<300;y+=5){if(y>132&&y<158)continue;for(let x=(y%10)/2;x<1400;x+=5){if(x%140<9||Math.random()<.1)continue;g.globalAlpha=.45+.55*Math.random();const u=Math.abs((x+y*.55)%350-175),v=u<78?Qr:u<90?['#E9ECF5']:Q;g.fillStyle=v[Math.random()*v.length|0];g.fillRect(x,y,3.4,3.6)}}g.globalAlpha=1;g.fillStyle='#060B24';g.fillRect(0,132,1400,26);g.fillStyle='#DCE6FF';g.fillRect(0,148,1400,3)});
@@ -656,9 +660,9 @@ function tunnel(){
    bande(x-.055,x+.055,HT-.01,a,b,'#FFFDF8')}
   /* plinthes */
   for(const s of [-1,1]){pan(s*X,0,.13,n,Z,'#071030');pan(s*X,.13,.15,n,Z,'#4C78B0')}
-  /* emblème au sol, au milieu du chemin ; slogan puis joueurs sur les deux murs, jusqu'aux portes */
+  /* logo au sol, au milieu du chemin ; logo, slogan puis joueurs sur les deux murs, jusqu'aux portes */
   for(const w of [3.4,14.4,25.4])pose(emb,w-av,1.7);
-  for(const s of [-1,1])colle(slo,s,5.2-av,6.9-av,.6,2.4);N.forEach((T,i)=>{const a=7.5+(i>>1)*2.35-av;colle(T,i%2?1:-1,a,a+2,.42,2.6)});
+  for(const s of [-1,1]){colle(emw,s,5.3-av,7.8-av,.25,2.75);colle(slo,s,8-av,9.5-av,.7,2.3)}N.forEach((T,i)=>{const a=9.8+(i>>1)*2.18-av;colle(T,i%2?1:-1,a,a+2,.42,2.6)});
   /* jour de la pelouse sur le sol, encadrement et titre */
   let g=c.createLinearGradient(0,yb,0,yb+(H-yb)*.6);g.addColorStop(0,'#E4FFEA3D');g.addColorStop(1,'#E4FFEA00');sol(-OX,OX,'#fff0','#fff0');poly([P(-OX,0,Z),P(OX,0,Z),P(OX*.9,0,n),P(-OX*.9,0,n)],g);
   poly([P(-X,0,Z),P(-X,HT,Z),P(X,HT,Z),P(X,0,Z)],'#0C1D4C');
