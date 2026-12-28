@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261228010000">
+<meta name="version" content="20261228100000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -192,7 +192,17 @@ const sleep=()=>nights()[0];
 function night(r){const g=x=>(r[2].match(x)||[])[1];return {day:r[0],de:g(/nuit du (\d+(?:er)? au \d+)/i),dur:g(/environ (\d+\s*h\s*\d*)/i),score:g(/score (\d+)/i),hrv:g(/HRV (\d+)/i),fc:g(/FC min (\d+)/i),deep:g(/profond (\d+\s*h\s*\d*)/i),all:r[2]}}
 function menus(){const out=[];for(const e of D.events)if(/cookidoo/i.test(e.title))for(const l of plain(e.notes).split(/\n/)){const m=l.match(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+(\d{1,2})\s*:\s*(.+)$/i);if(!m)continue;const base=Date.parse(iso(e.start)+'T12:00:00Z');for(let i=-7;i<9;i++){const d=new Date(base+i*864e5);if(+fmt(d,{day:'numeric'})===+m[2]&&fmt(d,{weekday:'long'})===m[1].toLowerCase()){out.push({d:iso(d),at:d,txt:m[3].replace(/\.$/,'')});break}}}return out.sort((a,b)=>a.d<b.d?-1:1)}
 const room=e=>S.rooms?.[key(e)]||S.last||R1(),rn=r=>(rooms().find(x=>x[0]===r)||[r,r])[1];
-let saver;const keep=()=>{clearTimeout(saver);saver=setTimeout(()=>api('saveState',JSON.stringify(S)).catch(()=>toast('Brouillon non sauvegardé. Garde l’appli ouverte.')),400)};
+/* Brouillon : écrit tout de suite dans le téléphone, puis chez Google. Sans réseau, l'envoi est refait plus tard ; la version la plus récente gagne au chargement. */
+let saver,afaire=0,coupe=0;const local=()=>!GAS&&L1('etat',JSON.stringify(S));
+async function pousse(){clearTimeout(saver);const q=S.quand;try{await api('saveState',JSON.stringify(S));if(S.quand===q)afaire=0;coupe=0}catch{if(!coupe)toast(L0('etat')===JSON.stringify(S)?'Pas de réseau. Tes séries sont gardées dans le téléphone.':'Brouillon non sauvegardé. Garde l’appli ouverte.');coupe=1}}
+const keep=()=>{S.quand=Date.now();afaire=1;if(!local()&&!GAS)coupe=0;clearTimeout(saver);saver=setTimeout(pousse,400)};
+const reprend=d=>{let l=null;try{l=GAS?null:JSON.parse(L0('etat'))}catch{}const g=d||{};if(!l||!((l.quand||0)>(g.quand||0)))return g;afaire=1;return l};
+addEventListener('online',()=>{if(afaire)pousse()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&afaire)pousse()});
+/* Bilan : si un envoi a déjà été tenté, on regarde d'abord dans le journal s'il y est, pour ne jamais l'écrire deux fois. */
+const net=t=>String(t||'').replace(/\s+/g,' ').trim(),ecrit=(L,t)=>L.some(r=>net(r[2])===net(t));
+async function envoie(t){const relit=async()=>{const d=await api('getData');if(d.errors?.some(x=>/^sport/.test(x)))throw Error('Journal illisible pour le moment.');D=d;return ecrit(d.sport,t)&&d.sport};
+ if(ecrit(D.sport,t))return D.sport;if(S.draft.tente){const L=await relit();if(L)return L}
+ S.draft.tente=1;keep();try{return await api('addReport',t)}catch(e){let L=null;try{L=await relit()}catch{}if(L)return L;throw e}}
 function toast(t){$('#toast').innerHTML='<div class="toast">'+esc(t)+'</div>';clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').innerHTML='',3500)}
 /* Dessins : la barre porte les vrais disques de la charge, pour une barre de 20 kg. */
 const DISC=[[25,150,30],[20,150,26],[15,128,24],[10,106,22],[5,80,16],[2.5,62,12],[1.25,48,9]],num=x=>String(x).replace('.',',');
@@ -445,7 +455,7 @@ function redo(i){if(ticks(S.draft)){S.draft.t0||=Date.now();S.draft.t1=Date.now(
 /* Chrono de repos, lancé quand une série est cochée pendant la séance. */
 let rest=0,tick;function endRest(){clearInterval(tick);rest=0;$('#rest').innerHTML=''}
 function goRest(x){rest=Date.now()+(x?.rp||90)*1e3;clearInterval(tick);$('#rest').innerHTML='<div class="rest"><div><div><span id="rl">Repos</span><br><b id="rt"></b></div><button data-rest="-15" aria-label="Moins 15 secondes">−15</button><button data-rest="15" aria-label="Plus 15 secondes">+15</button><button data-rest="0">Passer</button></div></div>';let vu=0;const f=()=>{const n=Math.ceil((rest-Date.now())/1e3);if(n<-60)return endRest();$('#rt').textContent=n>0?Math.floor(n/60)+':'+String(n%60).padStart(2,0):'0:00';if(n<=0){if(!vu){vu=1;navigator.vibrate?.(1000)}$('#rl').textContent='À toi'}else vu=0};f();tick=setInterval(f,250)}
-async function load(){if(busy)return;busy=true;draw();try{const d=await api('getData');D=d;if(!load.once){S=d.state||{};if(S.draft&&!S.draft.ex)delete S.draft;S.rooms||={};load.once=1}for(const k of Object.keys(S.rooms))if(Date.parse(k.split('|')[0])<Date.now()-3*864e5)delete S.rooms[k]}catch(e){if(D)toast('Actualisation impossible.');else if(e.cle){L1('k',null);history.replaceState(null,'',location.pathname);busy=false;tun?.fin();return relieIci()}else $('#app').innerHTML='<div class="top"><h1>Poissy</h1></div><div class="sec"><b>Chargement impossible</b><p class="mut">'+esc(e.message||e)+'</p></div><button class="btn pale" data-refresh>Réessayer</button>'}busy=false;draw();tun?.fin(!!D)}
+async function load(){if(busy)return;busy=true;draw();try{const d=await api('getData');D=d;if(!load.once){S=reprend(d.state);if(afaire)pousse();if(S.draft&&!S.draft.ex)delete S.draft;S.rooms||={};load.once=1}for(const k of Object.keys(S.rooms))if(Date.parse(k.split('|')[0])<Date.now()-3*864e5)delete S.rooms[k]}catch(e){if(D)toast('Actualisation impossible.');else if(e.cle){L1('k',null);history.replaceState(null,'',location.pathname);busy=false;tun?.fin();return relieIci()}else $('#app').innerHTML='<div class="top"><h1>Poissy</h1></div><div class="sec"><b>Chargement impossible</b><p class="mut">'+esc(e.message||e)+'</p></div><button class="btn pale" data-refresh>Réessayer</button>'}busy=false;draw();tun?.fin(!!D)}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-open],[data-see],[data-courbe]');if(!b)return;const d=b.dataset,E=k=>D.events.find(e=>key(e)===k);
  if('open'in d)b.classList.toggle('open');else if(d.go)aller(d.go,undefined,d.h);else if('refresh'in d)load();else if(d.day){page='week';draw();$('#d'+CSS.escape(d.day))?.scrollIntoView()}
  else if(d.see)open(E(d.see));else if(d.lift){lift=d.lift;draw()}else if(d.room){S.last=d.room;keep();draw()}else if(d.eroom){S.rooms[key(last)]=S.last=d.eroom;keep();open(last)}
@@ -456,7 +466,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button,[
  else if('courbe'in d)b.classList.toggle('open');else if(d.rest){const n=+d.rest;if(!n)endRest();else{rest+=n*1e3}}
  else if('relier'in d)relie();else if('lien'in d)lien();else if('photo'in d){$('#ph').value='';$('#ph').click()}else if('garde'in d)cr.fini();else if('annule'in d)D?fonds():shut();else if('fonds'in d)fonds();else if('situe'in d)situe(last,1);else if(d.fond){fk=d.fond;$('#pf').value='';$('#pf').click()}else if(d.retire){L1('fond_'+d.retire,null);fonds()}
  else if(d.health==='shape')ouvreShape();else if('comp'in d){const t=iso(Date.now()),L=S.comp||[];S.comp=(L.includes(t)?L.filter(x=>x!==t):[...L,t]).slice(-14);keep();const y=scrollY,z=$('#app').scrollTop;draw();scrollTo(0,y);$('#app').scrollTop=z}else if(d.per){per=d.per;const y=scrollY,z=$('#app').scrollTop;draw();scrollTo(0,y);$('#app').scrollTop=z}else if(d.health){health=d.health;draw()}
- else if('send'in d&&!busy&&!S.draft.essai){busy=true;bilan();try{D.sport=await api('addReport',report(S.draft));const fin=S.draft;S.sent=fin.key;delete S.draft;keep();busy=false;shut();recap(fin)}catch(e){busy=false;bilan();toast('Non enregistré : '+(e.message||e))}}
+ else if('send'in d&&!busy&&!S.draft.essai){busy=true;bilan();try{D.sport=await envoie(report(S.draft));const fin=S.draft;S.sent=fin.key;delete S.draft;keep();busy=false;shut();recap(fin)}catch(e){busy=false;bilan();toast('Non enregistré : '+(e.message||e))}}
 });
 document.addEventListener('input',ev=>{const f=ev.target.dataset?.f;if(!f)return;const [i,j,k]=f.split(',').map(Number),v=ev.target.value.trim().replace('.',',').replace(/[^\d,]/g,'');S.draft.ex[i].r[j][k]=v;keep()});
 document.addEventListener('submit',async ev=>{ev.preventDefault();
