@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261229030000">
+<meta name="version" content="20261229040000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -904,8 +904,8 @@ function progres(dep){const E=[];for(const [t] of TYPES)for(const [ro,sa] of roo
  E.push(...objectifsFaits().E,...gainsPoids(),...gainsLourd());
  return E.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 /* Album gardé dans le téléphone : L = cartes gagnées avec leur origine, dep = première charge notée. Rien n'est repris quand un vieux bilan sort du carnet.
-   v = version de la règle : l'album d'avant la règle 2 (une carte par répétition) est refait une seule fois. */
-const REGLE=2;
+   v = version de la règle : un album d'une règle plus ancienne est refait une seule fois (3 = tirage au hasard total). */
+const REGLE=3;
 const cle=p=>p.g||p.e,EQUIPES=(()=>{const M=new Map();PIECES.forEach((p,i)=>{const c=cle(p);(M.get(c)||M.set(c,{l:p.l,I:[]}).get(c)).I.push(i)});return M})(),aNb=(e,eu)=>EQUIPES.get(e).I.filter(i=>eu.has(i)).length,LIGUES=[...ALBUM.map(x=>x[0]),'Icônes'];
 /* Équipe commencée la plus proche d'être complète (icônes à part). */
 const enTete=eu=>{let m=null,x=0;for(const [e,{l,I}] of EQUIPES){if(l==='Icônes')continue;const n=I.filter(i=>eu.has(i)).length,q=n/I.length;if(n&&q<1&&q>x){x=q;m=e}}return m};
@@ -915,9 +915,9 @@ const COUPE='<path d="M40 34h40c0 26-6 42-20 44-14-2-20-18-20-44Zm-3 5H27c0 14 6
 function carteComplete(k,ok=1){const eq=k[0]==='e',x=k.slice(2),n=eq?4:5,t=eq?'ÉQUIPE COMPLÈTE':'CHAMPIONNAT COMPLET';return `<svg viewBox="0 0 120 168" role="img" aria-label="${esc(x)}, ${ok?'':'à débloquer, '}${t.toLowerCase()}" class="cj c${ok?n:0}"><path d="${ECU}" ${ok?`fill="url(#b${n})"`:`fill="#0E1845" stroke="url(#b${n})" stroke-width="2.5"`}/>${ok?`<path d="${ECUI}" fill="url(#f${n})"/><g clip-path="url(#fc)">${RAYONS}</g>`:''}${eq?blason(maill(x),24,82):`<g${ok?'':' opacity=".35"'}>${COUPE}</g>`}<text x="60" y="130" font-size="${taille(x,20,74)}" class="t" style="fill:${ok&&!eq?'#4A3208':'#fff'}">${esc(x)}</text><text x="60" y="${eq?142:139}" font-size="${eq?6.6:4.8}" class="p" style="fill:${ok&&!eq?'#4A3208':'#fff'};opacity:.95">${t}</text></svg>`}
 const carteDeC=(k,titre)=>{const eq=k[0]==='e',x=k.slice(2);return {svg:carteComplete(k),dos:'',titre,niv:eq?4:5,ori:`<b>${esc(x)}</b><span>${eq?'Tu as toute l’équipe':'Tu as toutes les équipes'}</span>`,cre:'',j:null}};
 function possede(){let A=null;try{A=JSON.parse(L0('album'))}catch{}const neuf=A?.v!==REGLE;if(neuf)A={v:REGLE,L:[],dep:A?.dep||{}};const L=A.L;let eu=new Set(L.map(o=>o.i)),su=new Set(L.map(o=>o.id)),avant=L.length;
- const tire=r=>{const libre=TIRAGE.filter(i=>!eu.has(i)),Q={1:[1,2,3],2:[2,1,3],3:[3,2,1],5:[5,3,2,1]}[r];if(L.length%2&&r<5){const m=enTete(eu);if(m)for(const q of Q){const i=libre.find(i=>PIECES[i].r===q&&cle(PIECES[i])===m);if(i!=null)return i}}for(const q of Q){const i=libre.find(i=>PIECES[i].r===q);if(i!=null)return i}},prend=(o,r)=>{const i=tire(r);if(i==null)return;eu.add(i);L.push({...o,i})},E=progres(A.dep).filter(o=>!su.has(o.id));
+ const tire=r=>{const libre=TIRAGE.filter(i=>!eu.has(i)),Q={1:[1,2,3],2:[2,1,3],3:[3,2,1],5:[5,3,2,1]}[r];for(const q of Q){const i=libre.find(i=>PIECES[i].r===q);if(i!=null)return i}},prend=(o,r)=>{const i=tire(r);if(i==null)return;eu.add(i);L.push({...o,i})},E=progres(A.dep).filter(o=>!su.has(o.id));
  for(const o of E)prend(o,o.r);
- if(neuf)L1('vues',String(L.length));const vues=+L0('vues')||0;if(L.length!==avant||neuf){L1('album',JSON.stringify({v:REGLE,L,dep:A.dep}));L1('cartes',String(L.length))}
+ if(neuf){L1('vues',String(L.length));L1('complets','null')}const vues=+L0('vues')||0;if(L.length!==avant||neuf){L1('album',JSON.stringify({v:REGLE,L,dep:A.dep}));L1('cartes',String(L.length))}
  return {L,n:L.length,neuves:L.slice(vues),eu}}
 const piece=(i,ok=1,dos=0)=>{const p=PIECES[i];return vignette(p.n,p.m,p.e,ok?p.r:0,p.m,p.r,dos)},ecusson=g=>{const E=MAIL[g]?[g]:[...new Set(PIECES.filter(p=>p.g===g).map(p=>p.e))].slice(0,3);return `<span class="ecs n${E.length}" aria-hidden="true">${E.map(e=>`<img src="${esc(BLASON[e])}" alt="" class="${SOMBRE.has(e)?'inv':''}" onerror="this.remove()">`).join('')}</span>`},fondE=e=>{const [c,t,,B]=MAIL[e];return `--e:linear-gradient(135deg,${c},${B.length?B.at(-1)[2]:c})`};
 const origine=o=>o.d?`<b>${esc(o.e)}, ${esc(o.g)}</b><span>${o.s?esc(o.s)+', le':'Le'} ${quandLe(o.d)}</span><span>${esc(o.t||'')}</span>`:'<b>Gagnée sur un ancien bilan</b><span>Il n’est plus dans le carnet.</span>';
