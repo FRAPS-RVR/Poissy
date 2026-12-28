@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261229110000">
+<meta name="version" content="20261229120000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -233,8 +233,8 @@ function book(t,room){
 }
 const kg=s=>Number(s.replace(',','.'));
 function weights(){const m=new Map();for(const r of D.sport){const x=/^\s*(poids|pesée)/i.test(r[2]||'')&&r[2].match(/(\d{2,3}(?:[.,]\d+)?)\s*kg/i);const d=(r[0]||'').match(/(\d+)\/(\d+)\/(\d{4})/);if(x&&d&&kg(x[1])>=40)m.set(d[3]+'-'+d[2].padStart(2,0)+'-'+d[1].padStart(2,0),{v:kg(x[1]),fast:/à jeun/i.test(r[2])})}return [...m].map(([d,o])=>({d,...o})).sort((a,b)=>a.d<b.d?-1:1)}
-/* Pas de Suunto, notés dans le journal : « Pas Suunto JJ/MM/AAAA : 10000. », avec « (relevé à 12h00) » tant que la journée continue. La dernière ligne d'un jour l'emporte. */
-function podo(){const m=new Map();for(const r of D.sport){const x=/^Pas Suunto (\d\d)\/(\d\d)\/(\d{4}) : (\d+)(?: \(relevé à (\d{1,2}h\d\d)\))?/.exec(r[2]||'');if(x){const d=x[3]+'-'+x[2]+'-'+x[1];m.set(d,{d,v:+x[4],h:x[5]||''})}}return [...m.values()].sort((a,b)=>a.d<b.d?-1:1)}
+/* Pas notés dans le journal, depuis Suunto ou depuis Santé : « Pas Suunto JJ/MM/AAAA : 10000. » ou « Pas Santé … », avec « (relevé à 12h00) » tant que la journée continue. Pour un même jour, le plus grand total l'emporte. */
+function podo(){const m=new Map();for(const r of D.sport){const x=/^Pas (?:Suunto|Santé) (\d\d)\/(\d\d)\/(\d{4}) : (\d+)(?: \(relevé à (\d{1,2}h\d\d)\))?/.exec(r[2]||'');if(x){const d=x[3]+'-'+x[2]+'-'+x[1],v=+x[4];if(!m.has(d)||v>=m.get(d).v)m.set(d,{d,v,h:x[5]||''})}}return [...m.values()].sort((a,b)=>a.d<b.d?-1:1)}
 const jourPas=(p,now)=>(p.d===iso(now)?'Aujourd’hui':p.d===iso(now-864e5)?'Hier':'Le '+fmt(p.d+'T12:00:00Z',{day:'numeric',month:'short'}))+(p.h?', relevé à '+p.h:'');
 function cartePodo(now){const P=podo(),a=P.at(-1);if(!a)return '';const J=P.slice(-7),M=Math.max(...J.map(x=>x.v),1);return `<div class="sec podo"><h3>Pas</h3><span class="n v">${nf(a.v)}</span><p class="mut">${esc(jourPas(a,now))}</p>${J.length>1?`<div class="podob" aria-hidden="true">${J.map(x=>`<i style="height:${Math.max(6,100*x.v/M)}%"></i>`).join('')}</div>`:''}</div>`}
 function nights(){return D.sport.filter(r=>/^sommeil/i.test(r[2]||'')).map(night).reverse()}
