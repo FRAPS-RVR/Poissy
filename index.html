@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261228171500">
+<meta name="version" content="20261228180000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -583,20 +583,30 @@ function fonds(){document.body.style.overflow='hidden';$('#sheet').innerHTML='<d
 document.addEventListener('change',ev=>{const f=ev.target.files?.[0];if(!f)return;if(ev.target.id==='ph')cadreIcone(f);else if(ev.target.id==='pf')(fk==='charge'?cadreCharge:/^(bas|seance)/.test(fk)?cadreBas:cadreFond)(f)});
 function relieIci(){$('#nav').hidden=true;$('#app').innerHTML='<div class="top"><h1>Poissy</h1><p>Ce téléphone n’est pas relié.</p></div><form class="sec" id="lf" style="display:grid"><h3 style="margin:0">Colle ton lien Poissy</h3><input id="lu" type="text" autocomplete="off" autocapitalize="off" aria-label="Lien Poissy"><button class="btn pale">Relier</button></form><p class="mut">Le lien se crée dans la page Google de Poissy, en bas de l’accueil.</p>'}
 document.addEventListener('submit',ev=>{if(ev.target.id!=='lf')return;const h=($('#lu').value.split('#')[1]||'').trim();history.replaceState(null,'','#'+h);link()?load():toast('Ce lien n’est pas complet.')});
-/* Chargement : on marche dans le tunnel des vestiaires, puis on débouche sur la pelouse quand les données sont là.
-   Tout est dessiné ici, en mètres : couloir de 4,6 m, œil à 1,65 m, sortie dans l'axe de la ligne médiane. */
+/* Chargement : on marche dans le tunnel (mur de gauche : emblème lumineux, slogan puis tout l'effectif), les portes vitrées s'ouvrent quand les données sont là et on débouche sur la pelouse.
+   Tout est dessiné ici, en mètres. Une seule position pour tout le décor : c'est ce qui donne la vraie sensation d'avancer. */
 let tun=null;
 function tunnel(){
- const X=2.3,HT=2.9,OX=1.75,OH=2.45,EY=1.65,PAS=3.2,box=document.createElement('div'),cv=document.createElement('canvas'),c=cv.getContext('2d');if(!c)return null;
+ const X=2,HT=2.9,OX=1.72,OH=2.42,EY=1.65,LONG=36,box=document.createElement('div'),cv=document.createElement('canvas'),c=cv.getContext('2d');if(!c)return null;
  box.id='tun';box.innerHTML='<p>Je charge ta journée…</p>';box.prepend(cv);document.body.append(box);
  const toile=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;f(k.getContext('2d'));return k},st=Object.values(JO).map(j=>String(j[1]));
- let N=[],tit=null,img=null;const ph=!GAS&&fond('charge');if(ph){const i=new Image();i.onload=()=>img=i;i.src=ph}
- const F='"Sofia Sans Extra Condensed","Avenir Next Condensed",Impact,sans-serif',ecrit=()=>{N=EQ.split('|').map(p=>{const [n,m]=p.split(':'),e=st.includes(n);return toile(440,320,g=>{g.textAlign='center';g.fillStyle=e?'#fff':'#6F86DE';g.font='900 250px '+F;g.fillText(n,220,196);g.font='900 92px '+F;g.fillText(m.toUpperCase(),220,296,430)})});tit=toile(900,200,g=>{g.textAlign='center';g.fillStyle='#fff';g.font='900 210px '+F;g.fillText('POISSY',450,176)})};
+ let N=[],tit=null,emb=null,slo=null,img=null;const ph=!GAS&&fond('charge');if(ph){const i=new Image();i.onload=()=>img=i;i.src=ph}
+ const F='"Sofia Sans Extra Condensed","Avenir Next Condensed",Impact,sans-serif';
+ const arc=(g,m,r,a0,pas,bas)=>[...m].forEach((l,i)=>{const a=a0+(i-(m.length-1)/2)*pas;g.save();g.rotate(bas?-a:a);g.translate(0,bas?r:-r);g.fillText(l,0,0);g.restore()});
+ const ecrit=()=>{const L=EQ.split('|').map(p=>p.split(':'));N=[];for(let i=0;i<L.length;i+=2)N.push(toile(400,460,g=>{g.textAlign='center';[L[i],L[i+1]].forEach((p,k)=>{if(!p)return;const y=k*230,e=st.includes(p[0]);g.fillStyle=e?'#FF4A5C':'#F2F4FA';g.font='900 172px '+F;g.fillText(p[0],200,y+138,380);g.fillStyle='#F2F4FA';g.font='900 66px '+F;g.fillText(p[1].toUpperCase(),200,y+202,384)})}));
+  tit=toile(900,200,g=>{g.textAlign='center';g.fillStyle='#fff';g.font='900 210px '+F;g.fillText('POISSY',450,176)});
+  slo=toile(420,520,g=>{g.textAlign='center';g.fillStyle='#F2F0EA';g.font='900 176px '+F;['ICI','C’EST','PARIS'].forEach((m,k)=>g.fillText(m,210,150+k*165,410))});
+  /* Emblème rond éclairé par derrière. */
+  emb=toile(760,760,g=>{g.translate(380,380);let q=g.createRadialGradient(0,0,250,0,0,378);q.addColorStop(0,'#BFE6FF');q.addColorStop(.22,'#4FA6FF');q.addColorStop(.5,'#1F62E077');q.addColorStop(1,'#1F62E000');g.fillStyle=q;g.beginPath();g.arc(0,0,380,0,7);g.fill();
+   const rond=(r,col)=>{g.fillStyle=col;g.beginPath();g.arc(0,0,r,0,7);g.fill()};rond(270,'#B9BDC8');rond(254,'#0C1A4A');rond(162,'#D9DCE4');rond(150,'#0E2260');
+   g.save();g.beginPath();g.arc(0,0,150,0,7);g.clip();const tour=(e,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(-9-e,-160);g.quadraticCurveTo(-22-e,20,-112-e,150);g.lineTo(112+e,150);g.quadraticCurveTo(22+e,20,9+e,-160);g.fill()};tour(9,'#E9EAEE');tour(0,'#D3213A');g.fillStyle='#E9EAEE';g.fillRect(-60,34,120,9);g.fillRect(-34,-30,68,7);g.beginPath();g.arc(0,160,62,0,7);g.fill();g.fillStyle='#0E2260';g.beginPath();g.arc(0,160,53,0,7);g.fill();g.restore();
+   g.fillStyle='#F2F4FA';g.textAlign='center';g.font='900 92px '+F;arc(g,'POISSY',176,0,.27);g.font='900 50px '+F;arc(g,'ICI C’EST PARIS',224,0,.115,1)})};
  ecrit();document.fonts?.load('900 90px "Sofia Sans Extra Condensed"').then(ecrit,()=>{});
  /* Tribune : rangées de spectateurs, allées et bandeau lumineux. */
- const tri=toile(1400,300,g=>{g.fillStyle='#0C1334';g.fillRect(0,0,1400,300);const Q=['#23336F','#23336F','#2F4597','#B9C6F2','#E5203E','#8E1B36','#5B74CF'];for(let y=6;y<300;y+=5){if(y>132&&y<158)continue;for(let x=(y%10)/2;x<1400;x+=5){if(x%140<9||Math.random()<.1)continue;g.globalAlpha=.45+.55*Math.random();g.fillStyle=Q[Math.random()*Q.length|0];g.fillRect(x,y,3.4,3.6)}}g.globalAlpha=1;g.fillStyle='#060B24';g.fillRect(0,132,1400,26);g.fillStyle='#DCE6FF';g.fillRect(0,148,1400,3)});
+ const tri=toile(1400,300,g=>{g.fillStyle='#0C1334';g.fillRect(0,0,1400,300);const Q=['#1D2F72','#1D2F72','#27408F','#2F4597','#16245C'],Qr=['#C21F38','#D72A42','#A81B33','#C21F38','#E8485C'];for(let y=6;y<300;y+=5){if(y>132&&y<158)continue;for(let x=(y%10)/2;x<1400;x+=5){if(x%140<9||Math.random()<.1)continue;g.globalAlpha=.45+.55*Math.random();const u=Math.abs((x+y*.55)%350-175),v=u<78?Qr:u<90?['#E9ECF5']:Q;g.fillStyle=v[Math.random()*v.length|0];g.fillRect(x,y,3.4,3.6)}}g.globalAlpha=1;g.fillStyle='#060B24';g.fillRect(0,132,1400,26);g.fillStyle='#DCE6FF';g.fillRect(0,148,1400,3)});
  const E=Array.from({length:46},()=>[Math.random()*140-70,Math.random(),Math.random()*6]);
- let W,H,f,cx,hy,mx=0,my=0,t0=performance.now(),d=46,du=1,av=0,pret=0,d1=0,vite=0,mort=0,tp=t0;
+ let W,H,f,cx,hy,mx=0,my=0,t0=performance.now(),d=LONG,V=0,VT=0,ouv=0,pret=0,vite=0,mort=0,tp=t0;
+ const HAB=Math.min(12,Math.max(1.5,+L0('tunnel')||5)),ALLURE=Math.min(8,Math.max(2.4,(LONG-9)/HAB));
  const P=(x,y,z)=>[cx+(x-mx)*f/z,hy+(EY+my-y)*f/z],poly=(L,col)=>{c.beginPath();L.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=col;c.fill()};
  function dehors(zs){/* zs : distance de la sortie ; la ligne de touche est 5 m plus loin */
   const T=Math.max(zs,0),L=zs+5,B=L+68,R=B+9,k=f/R,haut=hy-27*k;let g=c.createLinearGradient(0,0,0,hy);g.addColorStop(0,'#071033');g.addColorStop(1,'#2C4BA8');c.fillStyle=g;c.fillRect(0,0,W,hy+2);
@@ -612,40 +622,59 @@ function tunnel(){
   const lg=(x1,z1,x2,z2,e)=>{z1=Math.max(z1,.7);z2=Math.max(z2,.7);if(z1===z2&&z1===.7)return;const v=z1!==z2;poly(v?[P(x1-e,0,z1),P(x1+e,0,z1),P(x2+e,0,z2),P(x2-e,0,z2)]:[P(x1,0,z1-e),P(x2,0,z1-e),P(x2,0,z1+e),P(x1,0,z1+e)],'#F2FAF4')};
   if(L>.8)lg(-52,L,52,L,.07);lg(-52,B,52,B,.14);lg(0,L,0,B,.07);for(const s of [-52,52])lg(s,L,s,B,.1);
   c.strokeStyle='#F2FAF4';c.lineWidth=Math.max(1.2,.14*f/(L+34));c.beginPath();for(let i=0;i<=48;i++){const a=i/48*2*Math.PI,q=P(9.15*Math.cos(a),0,L+34+9.15*Math.sin(a));i?c.lineTo(...q):c.moveTo(...q)}c.stroke();
+  /* sortie : murets bleus de chaque côté et pointillés au sol */
+  for(const s of [-1,1]){const a=Math.max(.7,zs+.1),b=zs+4.2;if(b>.8){poly([P(s*2.1,0,a),P(s*2.1,1.5,a),P(s*2.1,1.05,b),P(s*2.1,0,b)],'#12306B');poly([P(s*2.1,1.42,a),P(s*2.1,1.5,a),P(s*2.1,1.05,b),P(s*2.1,.99,b)],'#8FB4E8');poly([P(s*2.1,0,b),P(s*2.1,1.05,b),P(s*9,1.05,b),P(s*9,0,b)],'#0D2558')}
+   for(let i=0;i<6;i++){const p=Math.max(.7,zs+.9+i*.7),q=zs+1.3+i*.7;if(q>.8)poly([P(s*1.3-.04,0,p),P(s*1.3+.04,0,p),P(s*1.3+.04,0,q),P(s*1.3-.04,0,q)],'#F2FAF4')}}
   /* lumière des projecteurs sur l'herbe */
   g=c.createLinearGradient(0,hy,0,H);g.addColorStop(0,'#D9FFE055');g.addColorStop(.35,'#D9FFE000');g.addColorStop(1,'#04140A66');c.fillStyle=g;c.fillRect(0,hy,W,H-hy)}
- function couloir(z){const n=.55,Z=z;
-  const mur=(L,a,b,x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,a);g.addColorStop(1,b);poly(L,g)},l1=P(-X,EY,Z)[0],l2=P(X,EY,Z)[0],yb=P(0,0,Z)[1],yh=P(0,HT,Z)[1];
+ /* Colle une image sur le mur de gauche, par bandes verticales pour garder la perspective. */
+ function colle(T,a,b,y0,y1){const n=.55;if(!T||b<=n||a>=d)return;const x1=P(-X,0,Math.max(a,n))[0],x2=P(-X,0,Math.min(b,d))[0];if(x2<0||x1>W)return;const m=Math.max(6,Math.min(110,(x2-Math.max(0,x1))/1.5|0)),zA=Math.max(a,n,(X+mx)*f/(cx+2)),zB=Math.min(b,d);if(zB<=zA)return;
+  /* pas réguliers à l'écran : régulier en 1/z */
+  for(let j=0;j<m;j++){const e1=1/(1/zA+(1/zB-1/zA)*j/m),e2=1/(1/zA+(1/zB-1/zA)*(j+1)/m),u=P(-X,0,e1)[0],v=P(-X,0,e2)[0],zm=2/(1/e1+1/e2),yt=P(0,y1,zm)[1],yy=P(0,y0,zm)[1],sx=(e1-a)/(b-a)*T.width,sw=(e2-e1)/(b-a)*T.width;c.drawImage(T,sx,0,Math.max(.5,Math.min(sw,T.width-sx)),T.height,u,yt,v-u+.5,yy-yt)}}
+ function couloir(Z){const n=.55,av=LONG-Z;
+  const mur=(L,a,b,x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,a);g.addColorStop(1,b);poly(L,g)},l1=P(-X,EY,Z)[0],l2=P(X,EY,Z)[0],yb=P(0,0,Z)[1],yh=P(0,HT,Z)[1],
+   sol=(x1,x2,a,b)=>mur([P(x1,0,n),P(x2,0,n),P(x2,0,Z),P(x1,0,Z)],a,b,0,H,0,yb),bande=(x1,x2,y,a,b,col)=>{a=Math.max(a,n);b=Math.min(b,Z);if(b>a)poly([P(x1,y,a),P(x2,y,a),P(x2,y,b),P(x1,y,b)],col)},pan=(x,y1,y2,a,b,col)=>{a=Math.max(a,n);b=Math.min(b,Z);if(b>a)poly([P(x,y1,a),P(x,y2,a),P(x,y2,b),P(x,y1,b)],col)};
   c.save();c.beginPath();c.rect(0,0,W,H);const o1=P(-OX,OH,Z),o2=P(OX,0,Z);c.rect(o1[0],o1[1],o2[0]-o1[0],o2[1]-o1[1]);c.clip('evenodd');
-  c.fillStyle='#070D29';c.fillRect(0,0,W,H);
-  mur([P(-X,0,n),P(-X,HT,n),P(-X,HT,Z),P(-X,0,Z)],'#080F30','#3552B4',Math.min(0,l1-W*.6),0,l1,0);mur([P(X,0,n),P(X,HT,n),P(X,HT,Z),P(X,0,Z)],'#080F30','#3552B4',Math.max(W,l2+W*.6),0,l2,0);
-  mur([P(-X,0,n),P(X,0,n),P(X,0,Z),P(-X,0,Z)],'#060B24','#5C86C9',0,H,0,yb);mur([P(-X,HT,n),P(X,HT,n),P(X,HT,Z),P(-X,HT,Z)],'#050920','#1D2E72',0,0,0,yh);
-  const i0=Math.floor((av+n)/PAS),i1=Math.floor((av+Z)/PAS);
-  for(let i=i1;i>=i0;i--){const za=i*PAS-av,zb=za+PAS,k=Math.max(za,n);
-   if(za>n){for(const s of [-1,1])poly([P(s*X,0,za),P(s*X,HT,za),P(s*X,HT,Math.min(Z,za+.09)),P(s*X,0,Math.min(Z,za+.09))],'#050A22');poly([P(-X,0,za),P(X,0,za),P(X,0,Math.min(Z,za+.04)),P(-X,0,Math.min(Z,za+.04))],'#FFFFFF14')}
-   /* néon et son reflet au sol */
-   const zn=za+PAS/2;if(zn>n&&zn+.28<Z){c.globalAlpha=.035;for(let j=0;j<6;j++){const e=j/5,x=1.45-.6*e,a=Math.max(n,zn-.75+.6*e);poly([P(-x,0,a),P(x,0,a),P(x,0,zn+1-.6*e),P(-x,0,zn+1-.6*e)],'#DCE8FF')}c.globalAlpha=1;const L=[P(-1.3,HT,zn),P(1.3,HT,zn),P(1.3,HT,zn+.28),P(-1.3,HT,zn+.28)];c.save();c.globalAlpha=.22;const [gx,gy]=P(0,HT,zn),q=1.9*f/zn,g=c.createRadialGradient(gx,gy,0,gx,gy,q);g.addColorStop(0,'#CFE0FF');g.addColorStop(1,'#CFE0FF00');c.fillStyle=g;c.fillRect(gx-q,gy,2*q,q);c.restore();c.globalAlpha=Math.min(1,Math.max(.25,(zn-.4)/2));poly(L,'#F4F8FF');c.globalAlpha=1}
-   /* noms sur les murs, par bandes verticales pour garder la perspective */
-   if(N.length)for(const s of [-1,1]){const T=N[(((i*2+(s>0?1:0))%N.length)+N.length)%N.length],a=za+.42,b=zb-.36,x1=P(s*X,0,Math.max(a,n))[0],x2=P(s*X,0,b)[0];if(b<=n||b>Z)continue;const m=Math.max(4,Math.min(56,Math.abs(Math.min(W,Math.max(0,x1))-Math.min(W,Math.max(0,x2)))/2|0));
-    for(let j=0;j<m;j++){const e1=a+(b-a)*j/m,e2=a+(b-a)*(j+1)/m;if(e1<n)continue;const u=P(s*X,0,e1)[0],v=P(s*X,0,e2)[0];if(Math.max(u,v)<0||Math.min(u,v)>W)continue;const zm=(e1+e2)/2,yt=P(0,2.42,zm)[1],yy=P(0,.75,zm)[1],w=T.width/m;c.drawImage(T,s<0?j*w:T.width-(j+1)*w,0,w,T.height,Math.min(u,v),yt,Math.abs(v-u)+.6,yy-yt)}}}
-  /* filets lumineux rouge et blanc le long des murs */
-  for(const s of [-1,1]){poly([P(s*X,.42,n),P(s*X,.5,n),P(s*X,.5,Z),P(s*X,.42,Z)],'#E5203E');poly([P(s*X,.34,n),P(s*X,.38,n),P(s*X,.38,Z),P(s*X,.34,Z)],'#F2F5FF')}
-  /* lumière de la pelouse sur le sol, encadrement et titre */
-  let g=c.createLinearGradient(0,yb,0,yb+(H-yb)*.75);g.addColorStop(0,'#CFFFE022');g.addColorStop(1,'#CFFFE000');for(let j=0;j<8;j++){const x=OX*(1.25-.13*j);poly([P(-Math.min(OX,x),0,Z),P(Math.min(OX,x),0,Z),P(x*.9,0,n),P(-x*.9,0,n)],g)}
-  poly([P(-X,0,Z),P(-X,HT,Z),P(X,HT,Z),P(X,0,Z)],'#0B143C');
-  if(tit){const a=P(-.62,HT-.07,Z),b=P(.62,OH+.09,Z);c.drawImage(tit,a[0],a[1],b[0]-a[0],b[1]-a[1])}
+  c.fillStyle='#0A1636';c.fillRect(0,0,W,H);
+  mur([P(-X,0,n),P(-X,HT,n),P(-X,HT,Z),P(-X,0,Z)],'#0A1B4C','#1C4A7C',0,0,l1,0);mur([P(X,0,n),P(X,HT,n),P(X,HT,Z),P(X,0,Z)],'#0A1741','#1B4470',W,0,l2,0);
+  mur([P(-X,HT,n),P(X,HT,n),P(X,HT,Z),P(-X,HT,Z)],'#1C0F22','#54303C',0,0,0,yh);
+  /* moquette : bleu, filet crème, tapis rouge */
+  sol(-X,X,'#1D3A66','#4C7BAA');sol(.05,1.3,'#A31A26','#E8505A');sol(-.07,.05,'#C9B58C','#EADBB8');sol(1.3,1.39,'#C9B58C','#EADBB8');
+  /* joints du sol, du mur et du plafond : ils défilent à la vitesse du pas */
+  for(let w=Math.ceil((av+Z)/1.2)*1.2;w>av+n;w-=1.2){const a=w-av,k=Math.round(w/1.2);bande(-X,X,0,a,a+.035,'#00000030');if(k%2===0){pan(-X,0,HT,a,a+.03,'#040B2699');pan(X,0,HT,a,a+.03,'#040B2699');bande(-X,X,HT,a,a+.03,'#0000004D')}}
+  /* barres de lumière dans la longueur, halo au plafond et reflet au sol */
+  for(let w=Math.ceil((av+Z)/3.2)*3.2+1;w>av-2;w-=3.2)for(const [x,o,l] of [[.62,0,1.9],[-1.2,1.6,1.7]]){const a=w+o-av,b=a+l;if(b<=n||a>=Z)continue;
+   if(a<16){for(let j=1;j<10;j++){bande(x-.07*j,x+.07*j,HT,a-.06*j,b+.06*j,'#FFE9F00B');bande(x-.09*j,x+.09*j,0,a-.1*j,b+.1*j,'#FFFFFF08')}
+    for(let j=1;j<9;j++)pan(x<0?-X:X,HT-.17*j,HT,a-.08*j,b+.08*j,'#8FC0FF0B')}
+   bande(x-.055,x+.055,HT-.01,a,b,'#FFFDF8')}
+  /* plinthes */
+  for(const s of [-1,1]){pan(s*X,0,.13,n,Z,'#071030');pan(s*X,.13,.15,n,Z,'#4C78B0')}
+  /* mur de gauche : emblème, slogan, puis l'effectif jusqu'aux portes */
+  colle(emb,4.7-av,7.4-av,.2,2.9);colle(slo,7.8-av,9.4-av,.7,2.35);N.forEach((T,i)=>colle(T,9.9+i*2.1-av,11.85+i*2.1-av,.32,2.6));
+  /* jour de la pelouse sur le sol, encadrement et titre */
+  let g=c.createLinearGradient(0,yb,0,yb+(H-yb)*.6);g.addColorStop(0,'#E4FFEA3D');g.addColorStop(1,'#E4FFEA00');sol(-OX,OX,'#fff0','#fff0');poly([P(-OX,0,Z),P(OX,0,Z),P(OX*.9,0,n),P(-OX*.9,0,n)],g);
+  poly([P(-X,0,Z),P(-X,HT,Z),P(X,HT,Z),P(X,0,Z)],'#0C1D4C');
+  if(tit){const a=P(-.62,HT-.05,Z),b=P(.62,OH+.12,Z);c.drawImage(tit,a[0],a[1],b[0]-a[0],b[1]-a[1])}
   c.restore();
-  /* éblouissement : fort de loin, il tombe quand on approche */
-  const e=Math.min(.62,Math.max(0,(Z-3)/34)),ox=(o1[0]+o2[0])/2,oy=(o1[1]+o2[1])/2,q=(o2[1]-o1[1])*1.5;c.fillStyle=`rgba(232,244,255,${e})`;c.fillRect(o1[0],o1[1],o2[0]-o1[0],o2[1]-o1[1]);
-  g=c.createRadialGradient(ox,oy,q*.1,ox,oy,q);g.addColorStop(0,`rgba(214,232,255,${.5*Math.min(1,e*2)})`);g.addColorStop(1,'rgba(214,232,255,0)');c.fillStyle=g;c.fillRect(ox-q,oy-q,2*q,2*q)}
+  /* portes vitrées : deux panneaux qui coulissent */
+  const rect=(x1,y1,x2,y2,col)=>{const a=P(x1,y2,Z),b=P(x2,y1,Z);c.fillStyle=col;c.fillRect(a[0],a[1],Math.max(1,b[0]-a[0]),Math.max(1,b[1]-a[1]))},e=ouv*ouv*(3-2*ouv);
+  c.save();c.beginPath();c.rect(o1[0],o1[1],o2[0]-o1[0],o2[1]-o1[1]);c.clip();
+  for(const s of [-1,1]){const v=s*OX*e*.97,R=(a,y1,b,y2,col)=>rect(Math.min(s*a,s*b)+v,y1,Math.max(s*a,s*b)+v,y2,col);R(0,0,OX,OH,'#A9C8E62E');R(.25,.1,.75,OH-.1,'#FFFFFF12');R(0,0,OX,.1,'#8B8F99');R(0,.085,OX,.1,'#D5D8DE');R(0,OH-.09,OX,OH,'#7C808A');R(0,0,.035,OH,'#A7ABB5');R(OX-.04,0,OX,OH,'#7C808A');R(.13,.55,.17,1.85,'#C9CCD4');
+   const q=.055*f/Z;c.fillStyle='#F4F6FAB0';for(let x=.45;x<OX-.1;x+=.42){const [u,w]=P(s*x+v,1.45,Z);c.beginPath();c.arc(u,w,q,0,7);c.fill()}}
+  c.restore();rect(-OX,OH-.03,OX,OH+.05,'#9A9EA8');
+  /* léger éblouissement de loin, il tombe quand on approche */
+  const h=Math.min(.3,Math.max(0,(Z-6)/70)),ox=(o1[0]+o2[0])/2,oy=(o1[1]+o2[1])/2,q=(o2[1]-o1[1])*1.6;
+  g=c.createRadialGradient(ox,oy,0,ox,oy,q);g.addColorStop(0,`rgba(226,244,240,${h*1.4})`);g.addColorStop(1,'rgba(226,244,240,0)');c.fillStyle=g;c.fillRect(ox-q,oy-q,2*q,2*q)}
  function ferme(ms){if(mort)return;mort=1;tun=null;const x=()=>box.remove();if(!box.animate)return x();box.style.pointerEvents='none';box.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.12)'}],{duration:ms,easing:'ease-in',fill:'both'}).finished.then(x,x);setTimeout(x,ms+400)}
- function pas(t){if(!box.isConnected)return;const dt=Math.min(.05,(t-tp)/1000);tp=t;const r=Math.min(2,devicePixelRatio||1);if(W!==innerWidth||H!==innerHeight){W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;f=Math.min(W,H)*(W>H?1.05:1);cx=W/2;hy=H*.5}
-  const s=(t-t0)/1000,D0=pret?d1:0;let v;
-  if(!pret){const n=46-(46-13)*(1-Math.exp(-s/2.1));d=n;av+=4.6*dt}else{const u=Math.min(1,(t-pret)/du),e=u<.5?2*u*u:1-2*(1-u)*(1-u),n=D0-(D0+7)*e;av+=Math.max(0,d-n);d=n;if(u===1&&t-pret>du+260)ferme(420)}
-  const m=pret?Math.max(0,1-(t-pret)/du):1;mx=.05*m*Math.sin(s*5.6);my=.035*m*Math.abs(Math.sin(s*5.6));
-  c.setTransform(r,0,0,r,0,0);dehors(d);if(d>.6)couloir(d);if(pret&&d<5){c.fillStyle=`rgba(236,246,255,${.42*Math.max(0,1-Math.abs(d-.6)/4.4)})`;c.fillRect(0,0,W,H)}requestAnimationFrame(pas)}
+ function pas(t){if(!box.isConnected)return;const dt=Math.min(.05,(t-tp)/1000);tp=t;const r=Math.min(2,devicePixelRatio||1);if(W!==innerWidth||H!==innerHeight){W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;f=Math.min(W,H)*(W>H?1.05:1);hy=H*.5}
+  /* La marche : même vitesse pour tout. L'allure suit la durée habituelle du chargement ; si c'est plus long, on ralentit devant les portes fermées. */
+  if(pret){ouv=Math.min(1,(t-pret)/650);V+=(VT-V)*(1-Math.exp(-dt*3.2));if(d<-5.5||t-pret>4500)ferme(380)}else V+=(Math.min(ALLURE,Math.max(0,(d-6.5)*.8))-V)*(1-Math.exp(-dt*2.6));
+  d-=V*dt;
+  const k=Math.min(1,Math.max(0,(d-1.5)/11)),e=k*k*(3-2*k),m=Math.min(1,V/3)*(d>0?1:Math.max(0,1+d/4)),q=(LONG-d)*Math.PI/1.35;
+  cx=W*(.5+(W>H?.1:.22)*e);mx=.6*e+.035*m*Math.sin(q);my=.04*m*Math.abs(Math.sin(q));
+  c.setTransform(r,0,0,r,0,0);dehors(d);if(d>.6)couloir(d);if(pret&&d<4){c.fillStyle=`rgba(236,246,255,${.3*Math.max(0,1-Math.abs(d-.6)/3.4)})`;c.fillRect(0,0,W,H)}requestAnimationFrame(pas)}
  box.onclick=()=>{vite=1;if(pret)ferme(220)};requestAnimationFrame(pas);
- return {fin(ok){if(pret||mort)return;if(!ok||vite)return ferme(ok?220:1);box.querySelector('p').style.opacity=0;d1=d;du=1400+Math.max(0,d-13)*18;pret=performance.now()}}
+ return {fin(ok){if(pret||mort)return;if(!ok||vite)return ferme(ok?220:1);box.querySelector('p').style.opacity=0;pret=performance.now();VT=(d+7)/1.7;L1('tunnel',String(Math.round((HAB+Math.min(15,(pret-t0)/1000))*50)/100))}}
 }
 /* Mise à jour : compare avec la version en ligne et recharge une seule fois, jamais pendant une saisie. */
 async function maj(){try{const q=/name="version" content="(\d+)"/,ici=q.exec(document.head.innerHTML)?.[1],t=await(await fetch(location.pathname,{cache:'reload',credentials:'omit'})).text(),la=q.exec(t)?.[1];if(!la||!ici||la<=ici||sessionStorage.getItem('maj')===la||$('#sheet').innerHTML||$('#wk')?.value)return;sessionStorage.setItem('maj',la);location.reload()}catch{}}
