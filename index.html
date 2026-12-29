@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261229140000">
+<meta name="version" content="20261229150000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org https://raw.githubusercontent.com/FRAPS-RVR/poissy-2/; connect-src 'self' https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -2048,7 +2048,7 @@ function aller(k,s,h){const a=tabs.findIndex(q=>q[0]===page),b=tabs.findIndex(q=
  const pret=GAS?[]:[fondDe(k),fond('bas_'+k)||fond('bas')].filter(Boolean).map(u=>{const i=new Image();i.src=u;return i.decode().catch(()=>{})});
  setTimeout(()=>g.remove(),2500);Promise.race([Promise.all(pret),new Promise(r=>setTimeout(r,600))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>g.isConnected&&g.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-in-out',fill:'both'}).finished.catch(()=>{}).finally(()=>g.remove()))));
  $('#app').animate([{transform:`translateX(${s*46}px)`,opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.3,1)'})}
-let gl=null;addEventListener('touchstart',e=>{const t=e.touches[0];gl=e.touches.length===1&&!zoome()&&D&&!casse&&!$('#nav').hidden&&!$('#sheet').innerHTML&&!e.target.closest('input')&&t.clientX>18&&t.clientX<innerWidth-18?[t.clientX,t.clientY]:null},{passive:true});
+let gl=null;addEventListener('touchstart',e=>{const t=e.touches[0];gl=e.touches.length===1&&!zoome()&&D&&!casse&&!$('#nav').hidden&&!$('#sheet').innerHTML&&!e.target.closest('input,.rotation,#muscles')&&t.clientX>18&&t.clientX<innerWidth-18?[t.clientX,t.clientY]:null},{passive:true});
 /* Le changement part pendant le geste : 32 px suffisent, si le doigt va plus de côté que de haut en bas. */
 const glisse=t=>{if(!gl)return;const x=t.clientX-gl[0],y=t.clientY-gl[1];if(Math.abs(y)>28&&Math.abs(y)>Math.abs(x))return void(gl=null);if(Math.abs(x)<32||Math.abs(x)<1.15*Math.abs(y))return;gl=null;if($('#wk')?.value)return;const i=tabs.findIndex(q=>q[0]===page)+(x<0?1:-1);if(tabs[i])aller(tabs[i][0],x<0?1:-1)};
 addEventListener('touchmove',e=>{if(e.touches.length>1)gl=null;else glisse(e.touches[0])},{passive:true});addEventListener('touchend',e=>{glisse(e.changedTouches[0]);gl=null},{passive:true});addEventListener('touchcancel',()=>gl=null,{passive:true});
