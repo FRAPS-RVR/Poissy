@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261230010000">
+<meta name="version" content="20261230020000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org https://raw.githubusercontent.com/FRAPS-RVR/poissy-2/; media-src blob:; connect-src 'self' https://api.open-meteo.com https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -1413,8 +1413,9 @@ function evolution(k){
  const mesures=[];
  for(const {nom,u,jours} of series.values()){
   const l=[...jours].sort(([a],[b])=>a.localeCompare(b));if(l.length<2)continue;
-  /* Le meilleur des trois derniers bilans : changer de charge fait baisser les répétitions un moment, ce n'est pas une baisse de force. */
-  const a=l[0],b=l.slice(1).slice(-3).reduce((x,y)=>y[1].v>=x[1].v?y:x);
+  /* Le zéro est le point le plus bas de la période : redescendre pour repartir plus haut n'est pas une perte (Maxime, 29/12). À égalité, le plus ancien.
+     Puis le meilleur des trois derniers bilans depuis ce point : changer de charge fait baisser les répétitions un moment, ce n'est pas une baisse de force. */
+  const i=l.reduce((m,x,j)=>x[1].v<l[m][1].v?j:m,0),a=l[i],b=l.slice(i).slice(-3).reduce((x,y)=>y[1].v>=x[1].v?y:x);
   mesures.push({nom,u,a,b,pct:100*(b[1].v/a[1].v-1)});
  }
  return mesures;
@@ -1426,8 +1427,8 @@ function progressionMuscle(k){
  return `<div class="periodeM">${seg(delais,periodeCharge,'dureecharge')}</div>`+
  (v===null?'<p class="insuff">Pas encore deux séances comparables sur cette période.</p>':
  `<details class="mesures"><summary><b>${pourcent(v)}</b> de force estimée <span>⌄</span></summary>
- <p>Calculée avec les kilos et les répétitions de chaque exercice, salle par salle, puis la moyenne de tout. On compare ta première séance de la période au meilleur de tes trois derniers bilans. C’est une estimation, pas un test de force.</p>
- ${m.map(x=>`<p><b>${esc(x.nom)} · ${pourcent(x.pct)}</b><br>${bilan(x.a)}<br>${bilan(x.b)}${x.u==='kg'?'<br>Maximum estimé : '+Math.round(x.a[1].v)+' puis '+Math.round(x.b[1].v)+' kg':''}</p>`).join('')}</details>`);
+ <p>Calculée avec les kilos et les répétitions de chaque exercice, salle par salle, puis la moyenne de tout. Le zéro, c’est ton point le plus bas de la période. On le compare au meilleur de tes trois derniers bilans depuis. C’est une estimation, pas un test de force.</p>
+ ${m.map(x=>`<p><b>${esc(x.nom)} · ${pourcent(x.pct)}</b><br>${x.a===x.b?'Nouveau départ : '+bilan(x.a):bilan(x.a)+'<br>'+bilan(x.b)}${x.u==='kg'&&x.a!==x.b?'<br>Maximum estimé : '+Math.round(x.a[1].v)+' puis '+Math.round(x.b[1].v)+' kg':''}</p>`).join('')}</details>`);
 }
 /* Défis de force par muscle (Maxime, 29/12) : progrès depuis le lancement, sur les exercices qui visent ce muscle et faits au moins deux fois depuis.
    Le départ est le meilleur des trois bilans d'avant, gardé dans l'album. Meilleur des trois derniers bilans, comme sur la fiche. */
@@ -1455,8 +1456,8 @@ const album=()=>{try{return JSON.parse(L0('album'))||{}}catch{return {}}};
 const defis=()=>{const A=album(),F=force({...A.dep}),eus=new Set((A.L||[]).map(o=>o.id));
  return F.muscles.map(k=>{const v=F.etat(k,'9999'),top=Math.max(0,...PAL.filter(p=>eus.has('mu|'+k+'|'+p[0])).map(p=>p[0]));return {k,n:cap(NOMM[k]),v,q:PAL.find(p=>p[0]>top)}}).sort((a,b)=>b.v-a.v)};
 const signe=v=>{const x=+v.toFixed(1)||0;return (x>0?'+':'')+x.toLocaleString('fr-FR')+' %'};
-const defiM=k=>{const x=defis().find(x=>x.k===k);return x?.q?`<div class="defiM"><b>Défi : +${x.q[0]} % de force</b><span>${signe(x.v)} depuis le 29 décembre, carte ${NIV[x.q[1]-1].toLowerCase()}</span><i class="bv"><i style="width:${Math.max(0,Math.min(100,100*x.v/x.q[0]))}%"></i></i></div>`:''};
-const liste=()=>{const L=defis();return L.length?`<details class="pli"><summary>Force par muscle</summary><p class="mut">Progression depuis le 29 décembre, avec les kilos et les répétitions. Compte à partir de deux séances du même exercice.</p>${L.map(x=>`<div class="sou"><b>${esc(x.n)}</b><em>${signe(x.v)}</em>${x.q?`<i class="bv"><i style="width:${Math.max(0,Math.min(100,100*x.v/x.q[0]))}%"></i></i>`:''}<span class="mut">${x.q?`Prochaine carte à +${x.q[0]} %, ${NIV[x.q[1]-1].toLowerCase()}`:'Toutes les cartes gagnées'}</span></div>`).join('')}</details>`:''};
+const defiM=k=>{const x=defis().find(x=>x.k===k);return x?.q?`<div class="defiM"><b>Défi : +${x.q[0]} % de force</b><span>${x.v>=.05?signe(x.v)+' depuis le 29 décembre':'Pas encore au-dessus de ton départ'}, carte ${NIV[x.q[1]-1].toLowerCase()}</span><i class="bv"><i style="width:${Math.max(0,Math.min(100,100*x.v/x.q[0]))}%"></i></i></div>`:''};
+const liste=()=>{const L=defis();return L.length?`<details class="pli"><summary>Force par muscle</summary><p class="mut">Progression depuis le 29 décembre, avec les kilos et les répétitions. Compte à partir de deux séances du même exercice.</p>${L.map(x=>`<div class="sou"><b>${esc(x.n)}</b><em>${x.v>=.05?signe(x.v):'–'}</em>${x.q?`<i class="bv"><i style="width:${Math.max(0,Math.min(100,100*x.v/x.q[0]))}%"></i></i>`:''}<span class="mut">${x.q?`Prochaine carte à +${x.q[0]} %, ${NIV[x.q[1]-1].toLowerCase()}`:'Toutes les cartes gagnées'}</span></div>`).join('')}</details>`:''};
 /* Points faibles : séries par muscle sur 28 jours, un muscle secondaire compte moins. Les trois plus bas s'éclairent sur le bonhomme. */
 const PF=['pec','epaule','dos','biceps','triceps','quad','ischio','fessier','mollet','abdos'];
 function faibles(){const au=plusJ(iso(Date.now()),-28),C=Object.fromEntries(PF.map(k=>[k,0]));let n=0;for(const [t] of TYPES)for(const [ro] of rooms())for(const [d,b] of histo(t,ro)){if(d<=au)continue;let ok=0;for(const z of b){const f=fait(z[1]);if(!f)continue;ok=1;const s=f.s>0&&f.s<12?f.s:1;for(const [k,v] of Object.entries(zonesDe(z[2]||'')))if(k in C)C[k]+=s*v}n+=ok}
