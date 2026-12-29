@@ -2,9 +2,9 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261229160000">
+<meta name="version" content="20261229170000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org https://raw.githubusercontent.com/FRAPS-RVR/poissy-2/; connect-src 'self' https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org https://raw.githubusercontent.com/FRAPS-RVR/poissy-2/; media-src blob:; connect-src 'self' https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
 <script>{let i=null;try{i=localStorage.getItem('icone')}catch{}const l=document.createElement('link');l.rel='apple-touch-icon';l.href=/^data:image\/png;base64,/.test(i||'')?i:'icone.png';document.head.append(l)}</script>
 
@@ -95,7 +95,7 @@ nav [data-go=home]{--n:#E0263C}nav [data-go=week]{--n:#FFFFFF}nav [data-go=loads
 #but{position:fixed;inset:0;z-index:90;background:#050A1F center top/cover;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:0 24px calc(24px + env(safe-area-inset-bottom))}#but canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#but>div{position:relative}#but h2{font:900 clamp(120px,46vw,230px)/.8 var(--big);color:#fff;text-shadow:0 6px 0 #DA2848,0 0 50px #2F5BD8;margin:14px 0 26px;animation:but .6s cubic-bezier(.2,1.6,.4,1) both}#but h3{font:900 34px/1 var(--big);margin:0;color:#fff}#but b{display:block;font:900 84px/.95 var(--big);color:#FFC637}#but p{margin:4px 0;font-weight:600}#but .av{color:#AEBBE8;font-weight:400}#but .au{border-top:1px solid #ffffff24;padding-top:8px;margin-top:8px}#but button{position:relative;margin-top:22px;min-height:52px;border-radius:26px;background:#fff;color:#0A1233;font-weight:700;width:100%;max-width:520px;align-self:center}@keyframes but{from{transform:scale(.2);opacity:0}}@media(max-height:600px){#but h2{font-size:84px;margin:6px 0 12px}#but b{font-size:52px}}
 /* Fissure : la page se fend, tombe en éclats et laisse voir la séance. */
 .fs .sheet[data-t]:not(.fill){background:linear-gradient(#0A1233A8,#0A1233D1 45%,#0A1233D1),var(--sea) center/cover}
-#tun{position:fixed;inset:0;z-index:80;background:#050A1F;touch-action:none}#tun canvas{display:block;width:100%;height:100%}#tun p{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));text-align:center;font-weight:600;font-size:15px;color:#fff;transition:opacity .3s}
+#tun{position:fixed;inset:0;z-index:80;background:#050A1F;touch-action:none}#tun canvas{display:block;width:100%;height:100%}#tun video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .28s}#tun .vu{opacity:1}@keyframes avance{to{transform:scale(1.16)}}#tun .tient{animation:avance 9s ease-out both}#tun p{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));text-align:center;font-weight:600;font-size:15px;color:#fff;transition:opacity .3s}
 #fis{position:fixed;inset:0;z-index:90;overflow:hidden;touch-action:none}#fis>svg{position:absolute;inset:0;width:100%;height:100%}#fis .ec{position:absolute;overflow:hidden;will-change:transform,opacity;background:var(--night)}#fis .ec>div{position:absolute;overflow:hidden;transform:translateZ(0);background:var(--bg)}#fis .ec #app{position:absolute;left:0;right:0;margin:auto}
 
 .sheet{position:fixed;inset:0;overflow:auto;background:var(--bg);z-index:5}.sheet .in{max-width:560px;margin:auto;padding:0 20px 40px}
@@ -2161,10 +2161,28 @@ function tunnel(){
  box.onclick=()=>{vite=1;if(pret)ferme(220)};requestAnimationFrame(pas);
  return {fin(ok){if(pret||mort)return;if(!ok||vite)return ferme(ok?220:1);box.querySelector('p').style.opacity=0;pret=performance.now();VT=(d+7)/1.7;L1('tunnel',String(Math.round((HAB+Math.min(15,(pret-t0)/1000))*50)/100))}}
 }
+/* Couloir filmé : deux courtes vidéos gardées dans le téléphone (la marche, puis la sortie sur la pelouse dès que la journée est prête).
+   Tant qu'elles ne sont pas là, ou si le téléphone refuse de les lancer, c'est le couloir dessiné. */
+const FILMS=['couloir-a.mp4','couloir-b.mp4'],FILM='1';
+async function gardeFilms(){if(L0('film')===FILM||!window.caches)return;try{const c=await caches.open('couloir-'+FILM);for(const f of FILMS)if(!await c.match(f)){const r=await fetch(f);if(!r.ok||!/^video/.test(r.headers.get('content-type')||''))return;await c.put(f,r)}L1('film',FILM)}catch{}}
+function film(){
+ if(L0('film')!==FILM||!window.caches||innerWidth>innerHeight)return tunnel();
+ const box=document.createElement('div'),[a,b]=FILMS.map(()=>{const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';return v}),U=[];
+ box.id='tun';box.append(a,b);box.insertAdjacentHTML('beforeend','<p>Je charge ta journée…</p>');document.body.append(box);let pret=0,mort=0,vite=0,joue=0;
+ const libre=()=>{box.remove();U.forEach(u=>URL.revokeObjectURL(u))};
+ const ferme=ms=>{if(mort)return;mort=1;if(tun===moi)tun=null;if(!box.animate)return libre();box.style.pointerEvents='none';box.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.12)'}],{duration:ms,easing:'ease-in',fill:'both'});setTimeout(libre,ms+30)};
+ const secours=()=>{if(joue||mort)return;L1('film','');if(pret)return ferme(1);mort=1;libre();tun=tunnel()};
+ const sortie=()=>{if(mort)return;b.onended=()=>ferme(380);b.ontimeupdate=()=>{if(b.duration-b.currentTime<.4)ferme(380)};b.play().then(()=>b.classList.add('vu'),()=>ferme(220));setTimeout(()=>ferme(220),5500)};
+ const moi={fin(ok){if(pret||mort)return;pret=1;if(!ok||vite)return ferme(ok?220:1);box.querySelector('p').style.opacity=0;if(joue)sortie()}};
+ a.onended=()=>a.classList.add('tient');
+ a.onplaying=()=>{if(joue||mort)return;joue=1;a.classList.add('vu');if(pret)setTimeout(sortie,500)};
+ (async()=>{const c=await caches.open('couloir-'+FILM),R=await Promise.all(FILMS.map(f=>c.match(f)));if(R.some(r=>!r))throw 0;const B=await Promise.all(R.map(r=>r.blob()));[a,b].forEach((v,i)=>{v.src=U[i]=URL.createObjectURL(B[i])});await a.play()})().catch(secours);
+ setTimeout(secours,1500);box.onclick=()=>{vite=1;if(pret)ferme(220)};
+ return moi}
 /* Mise à jour : compare avec la version en ligne et recharge une seule fois, jamais pendant une saisie. */
 async function maj(){try{const q=/name="version" content="(\d+)"/,ici=q.exec(document.head.innerHTML)?.[1],t=await(await fetch(location.pathname,{cache:'reload',credentials:'omit'})).text(),la=q.exec(t)?.[1];if(!la||!ici||la<=ici||sessionStorage.getItem('maj')===la||$('#sheet').innerHTML||$('#wk')?.value)return;sessionStorage.setItem('maj',la);location.reload()}catch{}}
 if(!GAS)navigator.serviceWorker?.register('sw.js').catch(()=>{});
 if(!GAS){maj();document.addEventListener('visibilitychange',()=>{if(!document.hidden)maj()})}
-if(GAS)load();else if(!link())relieIci();else if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){attente();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tun=tunnel();load()}else installe();
+if(GAS)load();else if(!link())relieIci();else if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){attente();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tun=film();setTimeout(gardeFilms,9000);load()}else installe();
 }
 </script></body></html>
