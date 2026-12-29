@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261229170000">
+<meta name="version" content="20261229190000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org https://raw.githubusercontent.com/FRAPS-RVR/poissy-2/; media-src blob:; connect-src 'self' https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -1072,8 +1072,9 @@ const carteDeC=(k,titre)=>{const eq=k[0]==='e',x=k.slice(2);return {svg:carteCom
 function possede(){let A=null;try{A=JSON.parse(L0('album'))}catch{}const neuf=!A?.L;if(neuf)A={v:REGLE,L:[],dep:{}};let rg=A.v!==REGLE;const cle=i=>PIECES[i]&&PIECES[i].e+'|'+PIECES[i].m;for(const o of A.L){const c=cle(o.i);if(!o.c){if(c){o.c=c;rg=1}}else if(o.c!==c){const j=PIECES.findIndex((p,i)=>cle(i)===o.c);if(j>=0){o.i=j;rg=1}}}const L=A.L,B0=A.B?.length,B=A.B||=[{id:'cadeau',d:iso(Date.now()),e:'Cadeau',g:'ton premier booster',t:'Les suivants se gagnent avec les défis de la semaine et la régularité'}],auj='jour|'+iso(Date.now());let bj=0;const jo=auj.slice(5),S=A.S||={d:'',n:0};if(S.d!==jo){bj=1;S.n=S.d===new Date(Date.parse(jo+'T12:00Z')-864e5).toISOString().slice(0,10)?S.n+1:1;S.d=jo;const x=SERIE.find(x=>S.n%x[0]===0);if(x)B.push({id:'serie|'+jo,n:x[1],d:jo,e:'Série',g:S.n+' jours de suite',t:'Tu as ouvert Poissy chaque jour'})}if(!B.some(b=>b.id===auj)){bj=1;for(let k=B.length;k--;)if(/^jour/.test(B[k].id))B.splice(k,1);B.push({id:auj,d:auj.slice(5),e:'Booster du jour',g:'gratuit',t:'Un par jour, 3 cartes, à ouvrir avant minuit'})}if(!neuf&&!(A.v>=5)){const pr=new Set();for(const o of L){for(const q of {1:[1,2,3,5],2:[2,1,3,5],3:[3,2,1,5],5:[5,3,2,1]}[o.r]||[1,2,3,5]){const T=TIRAGE.filter(i=>!pr.has(i)&&PIECES[i].r===q);if(T.length){o.i=pioche(T);break}}pr.add(o.i);o.c=cle(o.i)}rg=1;L1('vues',String(L.length));L1('complets','null');L1('cartesOk',null);L1('cartesNeuf','1')}let eu=new Set(L.map(o=>o.i)),su=new Set(L.map(o=>o.id)),avant=L.length;
  const tire=r=>{const libre=TIRAGE.filter(i=>!eu.has(i)),Q={1:[1,2,3,5],2:[2,1,3,5],3:[3,2,1,5],5:[5,3,2,1]}[r];for(const q of Q){const T=libre.filter(i=>PIECES[i].r===q);if(T.length)return pioche(T)}},prend=(o,r)=>{const i=tire(r);if(i==null)return;eu.add(i);L.push({...o,i,c:cle(i)})},E=progres(A.dep).filter(o=>!su.has(o.id));
  for(const o of E)if(!o.bo)prend(o,o.r);else if(!B.some(b=>b.id===o.id))B.push({id:o.id,n:o.r,d:o.d,e:o.e,g:o.g,t:o.t});
+ try{const G=JSON.parse(L0('trophees'))||{};for(const [k,l,S,u] of TROS)for(let q=0;q<(G[k]||0);q++){const id='tro|'+k+'|'+q,[,m,e]=CARTES[k][q].split(':'),i=PIECES.findIndex(p=>p.m===m&&p.e===e);if(i<0||su.has(id)||eu.has(i))continue;eu.add(i);L.push({id,i,d:jo,e:'Trophée',s:'',g:l+' : '+S[q]+u,r:PIECES[i].r,t:'Carte spéciale',c:cle(i)})}}catch{}
  if(neuf){L1('vues',String(L.length));L1('complets','null');L1('cartesNeuf','1')}const vues=+L0('vues')||0;if(L.length!==avant||B.length!==B0||bj||rg||neuf){L1('album',JSON.stringify({v:REGLE,L,B,S,dep:A.dep}));L1('cartes',String(L.length))}
- return {L,n:L.length,neuves:L.slice(vues),eu,B,S,reste:B.filter(b=>!b.o)}}
+ return {L,n:L.length,neuves:L.slice(vues).filter(o=>!/^tro\|/.test(o.id)),eu,B,S,reste:B.filter(b=>!b.o)}}
 /* Boosters : cartes tirées au hasard au moment de l'ouverture, sans double. */
 /* PAQ : par rareté de booster, nombre de cartes, chances, garantie (la dernière carte est au moins de ce niveau), couleurs. */
 const PAQ={1:[3,[[3,.05],[2,.25],[1,.7]],0,['#B06A35','#4A2410','#8A4E24','#E2A06A']],2:[5,[[5,.02],[3,.1],[2,.28],[1,.6]],0,['#8C9ABD','#2B3554','#66749B','#D3DBEE']],3:[5,[[5,.04],[3,.2],[2,.36],[1,.4]],3,['#D19A1C','#5E3D05','#B47E10','#FFDF85']],5:[5,[[5,.05],[3,.35],[2,.4],[1,.2]],5,['#2C46C9','#16225A','#5B3FD6','#E5203E']]};
@@ -2163,26 +2164,26 @@ function tunnel(){
 }
 /* Couloir filmé : deux courtes vidéos gardées dans le téléphone (la marche, puis la sortie sur la pelouse dès que la journée est prête).
    Tant qu'elles ne sont pas là, ou si le téléphone refuse de les lancer, c'est le couloir dessiné. */
-const FILMS=['couloir-a.mp4','couloir-b.mp4'],FILM='1';
-async function gardeFilms(){if(L0('film')===FILM||!window.caches)return;try{const c=await caches.open('couloir-'+FILM);for(const f of FILMS)if(!await c.match(f)){const r=await fetch(f);if(!r.ok||!/^video/.test(r.headers.get('content-type')||''))return;await c.put(f,r)}L1('film',FILM)}catch{}}
+const FILMS=['couloir-2.mp4'],FILM='2',PORTES=3.78,DEHORS=4.95;
+async function gardeFilms(){if(L0('film')===FILM||!window.caches)return;try{const c=await caches.open('couloir-'+FILM);for(const f of FILMS)if(!await c.match(f)){const r=await fetch(f);if(!r.ok||!/^video/.test(r.headers.get('content-type')||''))return;await c.put(f,r)}L1('film',FILM);caches.delete('couloir-1')}catch{}}
 function film(){
  if(L0('film')!==FILM||!window.caches||innerWidth>innerHeight)return tunnel();
- const box=document.createElement('div'),[a,b]=FILMS.map(()=>{const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';return v}),U=[];
- box.id='tun';box.append(a,b);box.insertAdjacentHTML('beforeend','<p>Je charge ta journée…</p>');document.body.append(box);let pret=0,mort=0,vite=0,joue=0;
- const libre=()=>{box.remove();U.forEach(u=>URL.revokeObjectURL(u))};
+ const box=document.createElement('div'),a=document.createElement('video');let u='';
+ a.muted=a.playsInline=true;a.setAttribute('muted','');a.setAttribute('playsinline','');a.preload='auto';
+ box.id='tun';box.append(a);box.insertAdjacentHTML('beforeend','<p>Je charge ta journée…</p>');document.body.append(box);let pret=0,mort=0,vite=0,joue=0;
+ const libre=()=>{box.remove();URL.revokeObjectURL(u)};
  const ferme=ms=>{if(mort)return;mort=1;if(tun===moi)tun=null;if(!box.animate)return libre();box.style.pointerEvents='none';box.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.12)'}],{duration:ms,easing:'ease-in',fill:'both'});setTimeout(libre,ms+30)};
  const secours=()=>{if(joue||mort)return;L1('film','');if(pret)return ferme(1);mort=1;libre();tun=tunnel()};
- const sortie=()=>{if(mort)return;b.onended=()=>ferme(380);b.ontimeupdate=()=>{if(b.duration-b.currentTime<.4)ferme(380)};b.play().then(()=>b.classList.add('vu'),()=>ferme(220));setTimeout(()=>ferme(220),5500)};
- const moi={fin(ok){if(pret||mort)return;pret=1;if(!ok||vite)return ferme(ok?220:1);box.querySelector('p').style.opacity=0;if(joue)sortie()}};
- a.onended=()=>a.classList.add('tient');
- a.onplaying=()=>{if(joue||mort)return;joue=1;a.classList.add('vu');if(pret)setTimeout(sortie,500)};
- (async()=>{const c=await caches.open('couloir-'+FILM),R=await Promise.all(FILMS.map(f=>c.match(f)));if(R.some(r=>!r))throw 0;const B=await Promise.all(R.map(r=>r.blob()));[a,b].forEach((v,i)=>{v.src=U[i]=URL.createObjectURL(B[i])});await a.play()})().catch(secours);
- setTimeout(secours,1500);box.onclick=()=>{vite=1;if(pret)ferme(220)};
+ const suit=()=>{if(mort)return;const t=a.currentTime;if(!pret&&t>=PORTES){if(!a.paused)a.pause()}else if(a.paused&&!a.ended)a.play().catch(()=>{});if(t>=DEHORS||a.ended)return ferme(450);requestAnimationFrame(suit)};
+ const moi={fin(ok){if(pret||mort)return;pret=1;if(!ok||vite)return ferme(ok?220:1);box.querySelector('p').style.opacity=0;if(joue&&a.currentTime<PORTES-.6)a.playbackRate=1.25;setTimeout(()=>ferme(220),7000)}};
+ a.onplaying=()=>{if(joue||mort)return;joue=1;a.classList.add('vu');if(pret)a.playbackRate=1.25;suit()};
+ (async()=>{const m=await(await caches.open('couloir-'+FILM)).match(FILMS[0]);if(!m)throw 0;a.src=u=URL.createObjectURL(await m.blob());await a.play()})().catch(secours);
+ setTimeout(secours,3000);box.onclick=()=>{vite=1;if(pret)ferme(220)};
  return moi}
 /* Mise à jour : compare avec la version en ligne et recharge une seule fois, jamais pendant une saisie. */
 async function maj(){try{const q=/name="version" content="(\d+)"/,ici=q.exec(document.head.innerHTML)?.[1],t=await(await fetch(location.pathname,{cache:'reload',credentials:'omit'})).text(),la=q.exec(t)?.[1];if(!la||!ici||la<=ici||sessionStorage.getItem('maj')===la||$('#sheet').innerHTML||$('#wk')?.value)return;sessionStorage.setItem('maj',la);location.reload()}catch{}}
 if(!GAS)navigator.serviceWorker?.register('sw.js').catch(()=>{});
 if(!GAS){maj();document.addEventListener('visibilitychange',()=>{if(!document.hidden)maj()})}
-if(GAS)load();else if(!link())relieIci();else if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){attente();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tun=film();setTimeout(gardeFilms,9000);load()}else installe();
+if(GAS)load();else if(!link())relieIci();else if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){attente();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tun=film();setTimeout(gardeFilms,3000);load()}else installe();
 }
 </script></body></html>
