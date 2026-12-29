@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261229150000">
+<meta name="version" content="20261229160000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org https://raw.githubusercontent.com/FRAPS-RVR/poissy-2/; connect-src 'self' https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -1259,23 +1259,25 @@ function zonesDe(n){
  }
  return zones;
 }
-function mesExos(r){
- const L=[];
- function ajouter(x,source){
-   const id=racine(x.n)+'|'+x.t+'|'+(x.o||'');
-   if(!L.some(y=>y.id===id))L.push({...x,id,source,zones:zonesDe(x.n)});
+function mesExos(){
+ const L=[],vus=new Set();
+ function ajouter(x,source,r){
+   const n=racine(x.n),id=[n,r,x.t,x.o||''].join('|');if(vus.has(id))return;vus.add(id);
+   let g=L.find(y=>y.source===source&&racine(y.n)===n);
+   if(!g)L.push(g={n:x.n,source,zones:zonesDe(x.n),c:[]});
+   g.c.push([r,x.t,x.o]);
  }
  for(const e of D.events.filter(e=>isGym(e)&&Date.parse(e.end)>=Date.now())){
-   const p=program(e,r);
-   if(p.from==='agenda')for(const x of p.items)ajouter(x,name(e)+' · '+fmt(e.start,{day:'numeric',month:'short'}));
+   for(const [r] of rooms()){const p=program(e,r);
+   if(p.from==='agenda')for(const x of p.items)ajouter(x,name(e)+' · '+fmt(e.start,{day:'numeric',month:'short'}),r)}
  }
- for(const [t,l] of TYPES)for(const x of book(t,r))ajouter(x,l+' · Carnet');
+ for(const [t,l] of TYPES)for(const [r] of rooms())for(const x of book(t,r))ajouter(x,l+' · Carnet',r);
  return L;
 }
-function listeExos(k,r){
- const L=mesExos(r),perso=L.filter(x=>x.zones[k]);
+function listeExos(k){
+ const L=mesExos(),perso=L.filter(x=>x.zones[k]);
  const anciens=new Map();
- for(const [t] of TYPES)for(const [d,serie] of histo(t,r)){
+ for(const [t] of TYPES)for(const [r] of rooms())for(const [d,serie] of histo(t,r)){
   if(d>iso(Date.now()))continue;
   for(const [,raw,nom] of serie){
    if(!nom||!zonesDe(nom)[k]||!fait(raw))continue;
@@ -1286,14 +1288,14 @@ function listeExos(k,r){
  const connus=[...perso.map(x=>x.n),...anciens.values()];
  const autres=[...anciens.values(),...[...usuels.filter((n,i)=>MUSC[i]?.[k]&&!connus.some(x=>exo(x)===i)),...(classiques[k]||[])]
    .filter(n=>!connus.some(x=>racine(x)===racine(n)||racine(x).startsWith(racine(n)+' ')))];
- return `<h3>Mon programme · ${esc(rn(r))}</h3>
- ${perso.map(x=>`<div class="cible"><small>${esc(x.source)}</small><b>${esc(x.n)}</b><strong>${esc(x.t||'Cible non renseignée')}</strong>${x.o?'<small>'+esc(x.o)+'</small>':''}</div>`).join('')||'<p class="mut">Aucun exercice identifié pour ce muscle dans cette salle.</p>'}
+ return `<h3>Mon programme</h3>
+ ${perso.map(x=>`<div class="cible"><small>${esc(x.source)}</small><b>${esc(x.n)}</b>${x.c.map(([r,t,o])=>`<strong>${esc(rn(r))} : ${esc(t||'cible non renseignée')}</strong>${o?'<small>'+esc(o)+'</small>':''}`).join('')}</div>`).join('')||'<p class="mut">Aucun exercice identifié pour ce muscle.</p>'}
  ${autres.length?'<h3>Autres exercices</h3>':''}
  ${autres.map(n=>`<div class="autre">${esc(n)}<small>Hors programme</small></div>`).join('')}
  <button class="btn" data-muscle="liste">Tous les muscles</button>`;
 }
 function ficheMuscle(k){
- const r=S.last||R1(),titre=k==='liste'?'Muscles':cap(NOMM[k]);
+ const titre=k==='liste'?'Muscles':cap(NOMM[k]);
  if(k!=='liste'&&$('#zoom')&&!$('#sheet').innerHTML){
   $('#muscles').close();
   anatomie.choisir(k);$('.exploration').scrollIntoView({block:'center'});return;
@@ -1301,7 +1303,7 @@ function ficheMuscle(k){
  const d=$('#muscles');
  d.setAttribute('aria-label',titre);d.innerHTML=`<div class="entete"><h2>${titre}</h2><button class="x" data-fermer aria-label="Fermer">×</button></div>`+
  (k==='liste'?Object.entries(NOMM).map(([m,l])=>`<button class="raccourci" data-muscle="${m}">${cap(l)}<span>›</span></button>`).join(''):
- '<div class="evolution" data-k="'+k+'">'+progressionMuscle(k,r)+'</div>'+listeExos(k,r));
+ '<div class="evolution" data-k="'+k+'">'+progressionMuscle(k)+'</div>'+listeExos(k));
  if(!d.open)d.showModal();
  d.scrollTop=0;d.querySelector('[data-fermer]').focus({preventScroll:true});
 }
@@ -1309,7 +1311,7 @@ let selection='',periodeCharge='3';
 const delais=[['3','3 mois'],['6','6 mois'],['12','1 an'],['tout','Tout']];
 /* Répétitions moyennes par série ; charges différentes : la série la plus lourde. Formule d'Epley : charge × (1 + répétitions / 30). */
 const mesure=raw=>{const f=fait(raw);if(!f?.r)return null;const rep=!f.v&&f.s&&f.n?f.n/f.s:f.r,k=f.k>0?f.k:0;return {v:k?k*(1+rep/30):rep,k,l:f.l,u:k?'kg':/ s$/.test(f.l)?'s':'r'}};
-function evolution(k,r){
+function evolution(k){
  const fin=iso(Date.now()),borne=new Date(fin+'T12:00Z');
  if(periodeCharge!=='tout'){
   const jour=borne.getUTCDate();
@@ -1317,13 +1319,13 @@ function evolution(k,r){
   borne.setUTCDate(Math.min(jour,new Date(Date.UTC(borne.getUTCFullYear(),borne.getUTCMonth()+1,0)).getUTCDate()));
  }
  const debut=periodeCharge==='tout'?'':borne.toISOString().slice(0,10),series=new Map();
- for(const [t] of TYPES)for(const [d,b] of histo(t,r)){
+ for(const [t] of TYPES)for(const [ro] of rooms())for(const [d,b] of histo(t,ro)){
   if(d<debut||d>fin)continue;
   for(const [,raw,nom] of b){
    if(!nom||!zonesDe(nom)[k])continue;
    const f=mesure(raw),id=racine(nom);if(!f||!id)continue;
-   const cle=id+'|'+f.u;
-   if(!series.has(cle))series.set(cle,{nom,u:f.u,jours:new Map()});
+   const cle=ro+'|'+id+'|'+f.u;
+   if(!series.has(cle))series.set(cle,{nom:nom+' · '+rn(ro),u:f.u,jours:new Map()});
    const jours=series.get(cle).jours;
    if(!jours.has(d)||jours.get(d).v<f.v)jours.set(d,f);
   }
@@ -1337,14 +1339,14 @@ function evolution(k,r){
  }
  return mesures;
 }
-function progressionMuscle(k,r){
- const m=evolution(k,r),v=m.length?m.reduce((n,x)=>n+x.pct,0)/m.length:null;
+function progressionMuscle(k){
+ const m=evolution(k),v=m.length?m.reduce((n,x)=>n+x.pct,0)/m.length:null;
  const pourcent=v=>{const x=+v.toFixed(1)||0;return (x>0?'+':'')+x.toLocaleString('fr-FR')+' %'};
  const bilan=([j,o])=>(o.k?num(o.k)+' kg, ':'')+esc(o.l)+' le '+j.slice(8)+'/'+j.slice(5,7);
  return `<div class="periodeM">${seg(delais,periodeCharge,'dureecharge')}</div>`+
  (v===null?'<p class="insuff">Pas encore deux séances comparables sur cette période.</p>':
  `<details class="mesures"><summary><b>${pourcent(v)}</b> de force estimée <span>⌄</span></summary>
- <p>Calculée avec les kilos et les répétitions de chaque exercice, dans cette salle. On compare ta première séance de la période au meilleur de tes trois derniers bilans. C’est une estimation, pas un test de force.</p>
+ <p>Calculée avec les kilos et les répétitions de chaque exercice, salle par salle, puis la moyenne de tout. On compare ta première séance de la période au meilleur de tes trois derniers bilans. C’est une estimation, pas un test de force.</p>
  ${m.map(x=>`<p><b>${esc(x.nom)} · ${pourcent(x.pct)}</b><br>${bilan(x.a)}<br>${bilan(x.b)}${x.u==='kg'?'<br>Maximum estimé : '+Math.round(x.a[1].v)+' puis '+Math.round(x.b[1].v)+' kg':''}</p>`).join('')}</details>`);
 }
 /* Défis de force par muscle (Maxime, 29/12) : progrès depuis le lancement, sur les exercices qui visent ce muscle et faits au moins deux fois depuis.
@@ -1633,9 +1635,9 @@ const anatomie=(()=>{
   z.hidden=true;z.innerHTML='';cadre.parentNode.classList.remove('active');
  }
  function remplir(k){
-  const z=$('#zoom'),r=S.last||R1();
+  const z=$('#zoom');
   cadre.parentNode.classList.add('active');z.hidden=false;
-  z.innerHTML=`<div class="entete"><h2><button data-muscle="liste" aria-label="${cap(NOMM[k])}, choisir un autre muscle">${cap(NOMM[k])} <span>⌄</span></button></h2><button class="x" aria-label="Dézoomer" data-dezoom>×</button></div><div class="evolution">${progressionMuscle(k,r)}</div>${defiM(k)}${listeExos(k,r)}`;
+  z.innerHTML=`<div class="entete"><h2><button data-muscle="liste" aria-label="${cap(NOMM[k])}, choisir un autre muscle">${cap(NOMM[k])} <span>⌄</span></button></h2><button class="x" aria-label="Dézoomer" data-dezoom>×</button></div><div class="evolution">${progressionMuscle(k)}</div>${defiM(k)}${listeExos(k)}`;
  }
  function choisir(k,zone){
   if(!cadre||!cible[k])return;
@@ -1729,7 +1731,7 @@ const anatomie=(()=>{
   if(d.dureecharge){
    periodeCharge=d.dureecharge;
    const parent=b.closest('.evolution');
-   parent.innerHTML=progressionMuscle(parent.dataset.k||selection,S.last||R1());
+   parent.innerHTML=progressionMuscle(parent.dataset.k||selection);
   }
  });
  return {monter,choisir};
@@ -1737,7 +1739,7 @@ const anatomie=(()=>{
 document.addEventListener('click',e=>{const b=e.target.closest('[data-muscle],[data-fermer],[data-vuep]');if(!b)return;const d=b.dataset;if(d.muscle)ficheMuscle(d.muscle);else if(d.vuep){vueP=d.vuep;draw()}else $('#muscles').close()});
 const page2=()=>`<section class="exploration"><div class="rotation" tabindex="0" role="group" aria-label="Silhouette. Glisse pour tourner ou utilise les flèches. Entrée pour choisir un muscle."><canvas aria-hidden="true"></canvas><output></output></div><div class="boussole"><button aria-label="Tourner à gauche" data-tour="-90">‹</button><button data-face="0">Face</button><button data-face="90">Profil</button><button data-face="180">Dos</button><button aria-label="Tourner à droite" data-tour="90">›</button></div><button class="choix" data-muscle="liste">Touche un muscle ou ouvre la liste</button><article id="zoom" hidden aria-live="polite"></article></section>`;
 return {monter:anatomie.monter,page:page2,gains,liste}})();
-function loads(){const onglets=seg([['exos','Exercices'],['muscles','Muscles']],vueP,'vuep');if(vueP==='muscles')return '<div>'+head('Progression','').replace('<h1>','<h1 class="lg">')+onglets+seg(rooms(),S.last||R1(),'room','s')+MU.page()+'</div>';const t=lift||'push',r=S.last||R1(),L=book(t,r),H=histo(t,r),rev=D.carnet.findIndex?.length&&D.carnet.find(l=>/correction|révision \d/i.test(l)&&/^\d+ —/.test(l)),F=t==='run'?[]:(A=>L.map(x=>fiche(x,H,A)))(toutes(t)),n=c=>F.filter(f=>f[0]===c).length;
+function loads(){const onglets=seg([['exos','Exercices'],['muscles','Muscles']],vueP,'vuep');if(vueP==='muscles')return '<div>'+head('Progression','').replace('<h1>','<h1 class="lg">')+onglets+MU.page()+'</div>';const t=lift||'push',r=S.last||R1(),L=book(t,r),H=histo(t,r),rev=D.carnet.findIndex?.length&&D.carnet.find(l=>/correction|révision \d/i.test(l)&&/^\d+ —/.test(l)),F=t==='run'?[]:(A=>L.map(x=>fiche(x,H,A)))(toutes(t)),n=c=>F.filter(f=>f[0]===c).length;
  return `<div data-t="${t}">`+head('Progression','Tes prochaines cibles').replace('<h1>','<h1 class="lg">')+onglets+segL()+(t==='run'?course()+'</div>':seg(rooms(),r,'room','s')+(n('up')+n('dn')?`<div class="bl">${[['up','en progrès'],['dn','plus bas']].map(([c,l])=>`<div class="${c}${n(c)?'':' z'}"><b class="n">${n(c)}</b><span>${l}</span></div>`).join('')}</div>`+(n('no')?`<p class="mut" style="padding:0 4px 12px">${(q=>q+(q>1?' exercices comparés':' exercice comparé'))(F.length-n('no'))} sur ${F.length}. Les autres n’ont pas encore deux séances comparables.</p>`:''):'')+`<div>${F.map(f=>f[1]).join('')||'<p class="mut">Tableau introuvable dans le carnet maître.</p>'}</div><p class="mut" style="padding:4px">Lu dans le carnet maître${rev?', révision '+esc(rev.split(' ')[0]):''}. Touche un exercice pour voir sa courbe. L’état compare tes deux dernières séances dans cette salle.</p></div>`)}
 function chart(v){const n=x=>num(+x.toFixed(1)),A=Math.min(...v.map(x=>x.v)),B=Math.max(...v.map(x=>x.v)),lo=Math.floor(A-.5),hi=Math.ceil(B+.5),t0=Date.parse(v[0].d),T=Date.parse(v.at(-1).d)-t0||1,Y=y=>12+150*(hi-y)/(hi-lo),P=v.map(x=>[44+300*(Date.parse(x.d)-t0)/T,Y(x.v)]),st=Math.max(1,Math.ceil((hi-lo)/4)),dt=x=>fmt(x.d+'T12:00Z',{day:'numeric',month:'short'});let g='';for(let y=lo;y<=hi;y+=st)g+=`<path d="M36 ${Y(y)}H360" stroke="#2A3870"/><text x="0" y="${Y(y)+5}">${y}</text>`;const z=P.at(-1);
  return `<svg viewBox="0 0 362 194" style="width:100%;display:block" role="img" aria-label="Courbe du poids, de ${n(v[0].v)} à ${n(v.at(-1).v)} kg"><g fill="#AEBBE8" font-size="14">${g}<text x="44" y="188">${dt(v[0])}</text><text x="350" y="188" text-anchor="end">${dt(v.at(-1))}</text></g><path d="${arrondi(P)}" fill="none" stroke="#E6EAF5" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="${arrondi(P)}L${z[0]} 162L${P[0][0]} 162Z" fill="#E6EAF5" opacity=".16"/>${v.length<15?P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#E6EAF5"/>`).join(''):''}<circle cx="${z[0]}" cy="${z[1]}" r="8" fill="#E6EAF5" stroke="#0A1233" stroke-width="3"/></svg>`}
