@@ -2,7 +2,7 @@
 <html lang="fr" class="app"><head><meta charset="utf-8"><title>Poissy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poissy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A1233">
-<meta name="version" content="20261230113000">
+<meta name="version" content="20261230120000">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://upload.wikimedia.org https://raw.githubusercontent.com/FRAPS-RVR/poissy-2/; media-src blob:; connect-src 'self' https://api.open-meteo.com https://fr.wikipedia.org https://geo.api.gouv.fr https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icone.png">
@@ -268,6 +268,8 @@ main .ex.fi{position:relative;overflow:hidden}.ex.fi>*{position:relative}.etin{p
 
 .dc main .poster.bas{margin-top:clamp(150px,52vw,290px)}.dec{height:min(146vw,720px)}.dec::before{background:linear-gradient(#060A17E0,#060A1759 16%,#060A1700 32%,#060A1700 46%,#060A17CC 76%),var(--dec) center 38%/cover}
 .ds.photo main .poster[data-t]{background:linear-gradient(#060A1766,#060A1700 22%,#060A1700 40%,#060A17B8 66%,#060A17 97%),var(--photo) center 88%/auto 128%}
+.ds.photo.lotMuscu main .poster[data-t]{background-origin:padding-box,content-box;background-position:center,center -21vh;background-size:auto,auto 104vh;background-repeat:no-repeat}
+.dc.lotMuscu .dec{top:max(10px,calc(env(safe-area-inset-top) - 6px))}
 main .moi .cj{width:104px}main .moi>span:first-of-type{gap:12px}main .moi .st>span{grid-template-columns:84px 1fr 24px;gap:6px;font-size:13px}
 main .tu>*{margin:0}main .tu{margin-bottom:10px}main .bl div{margin:0}main .bl{margin-bottom:10px}
 @media(max-width:359px){nav button{min-width:0;font-size:10px}}
@@ -2153,6 +2155,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button,[
  else if(d.all){const r=S.draft.ex[d.all].r,on=r.every(y=>y[2]);if(!on&&r.some(y=>!y[1]))return toast('Entre d’abord les répétitions.');r.forEach(y=>y[2]=on?0:1);redo(+d.all)}
  else if(d.mois)bilanMois(d.mois);else if('booster'in d)booster();else if('moi'in d)ecranMoi();else if('onze'in d)onze();else if(d.an)bilanAn(d.an);else if('part'in d)partager();else if(d.boss)grande([grandBoss(d.boss,'Boss battu')]);else if('collection'in d)collection();else if(d.equipe)collection(d.equipe);else if(d.ligue)collection(0,d.ligue);else if(d.complet)grande([carteDeC(d.complet,d.complet[0]==='e'?'Équipe complète':'Championnat complet')]);else if(d.piece)voirCarte(+d.piece);else if(d.carte)montre(d.carte.slice(0,-2),+d.carte.at(-1),'Ta carte');
  else if('courbe'in d)b.classList.toggle('open');else if(d.rest){const n=+d.rest;if(!n)endRest();else{rest+=n*1e3}}
+ else if('lot'in d){const i=$('#lotMuscu');i.value='';i.click()}else if('sanslot'in d)fondsMuscu(null);
  else if('relier'in d)relie();else if('lien'in d)lien();else if('copielien'in d)copieLien();else if('photo'in d){$('#ph').value='';$('#ph').click()}else if('garde'in d)cr.fini();else if('annule'in d)fk==='moi'?ecranMoi():D?fonds():shut();else if(d.sansph){L1('sansPhotos',d.sansph==='1'?'1':null);const y=scrollY,o=!!$('#sheet').innerHTML;draw();habille();scrollTo(0,y);if(o)fonds()}else if('fonds'in d)fonds();else if('situe'in d)situe(last,1);else if(d.fond){fk=d.fond;$('#pf').value='';$('#pf').click()}else if(d.retire){L1('fond_'+d.retire,null);d.retire==='moi'?(draw(),ecranMoi()):fonds()}
  else if(d.health==='shape')ouvreShape();else if('comp'in d){const t=d.comp||iso(Date.now()),L=S.comp||[];S.comp=(L.includes(t)?L.filter(x=>x!==t):[...L,t]).sort().slice(-14);keep();const y=scrollY,z=$('#app').scrollTop;draw();scrollTo(0,y);$('#app').scrollTop=z}else if(d.per){per=d.per;const y=scrollY,z=$('#app').scrollTop;draw();scrollTo(0,y);$('#app').scrollTop=z}else if(d.health){health=d.health;draw()}
  else if('send'in d&&!busy&&!S.draft.essai){busy=true;bilan();try{D.sport=await envoie(report(S.draft));const fin=S.draft;S.sent=fin.key;delete S.draft;keep();busy=false;shut();recap(fin)}catch(e){busy=false;bilan();toast('Non enregistré : '+(e.message||e))}}
@@ -2185,7 +2188,7 @@ const JO={home:['Doué',14],week:['Vitinha',17],loads:['Kvaratskhelia',7],cards:
 const floque=k=>`<div class="flo" aria-hidden="true"><i>${JO[k][1]}</i></div>`;
 const petit=k=>`<span class="pt" aria-hidden="true">${JO[k][0]} <b>${JO[k][1]}</b></span>`;
 /* Fonds : une photo par onglet, gardée dans le téléphone et jamais envoyée. */
-const FR=1.9;let fk='home';const sansPhotos=()=>L0('sansPhotos')==='1',aPhotos=()=>{try{return Object.keys(localStorage).some(k=>/fond_(?!moi)/.test(k))}catch{return false}},fond=(k,brut)=>{if(!brut&&sansPhotos())return null;const v=L0('fond_'+k);return /^data:image\/jpeg;base64,[\w+/=]+$/.test(v||'')?v:null};
+const FR=1.9;let fk='home';const sansPhotos=()=>L0('sansPhotos')==='1',aPhotos=()=>{try{return !!mesFonds.push||Object.keys(localStorage).some(k=>/fond_(?!moi)/.test(k))}catch{return false}},fond=(k,brut)=>{if(!brut&&sansPhotos())return null;const v=L0('fond_'+k);return /^data:image\/jpeg;base64,[\w+/=]+$/.test(v||'')?v:null};
 const gardeFond=(FR,T=[[720,.8],[720,.62],[560,.6],[420,.55]],M=420000)=>()=>{for(const [w,q] of T){const d=tire(w,Math.round(w*FR)).toDataURL('image/jpeg',q);if(d.length<M&&L1('fond_'+fk,d)){fonds();toast('Fond enregistré.');return}}toast('Plus de place pour cette photo. Retire un autre fond.')},cadreFond=encadre(gardeFond(FR),FR,'Cadre le fond','Garder ce fond'),cadreBas=encadre(gardeFond(2.17,[[640,.6],[520,.55],[420,.5],[320,.45]],150000),2.17,'Cadre le fond','Garder ce fond'),cadreCharge=encadre(gardeFond(.8),.8,'Cadre la photo','Garder cette photo');
 const photoMoi=()=>{const v=L0('fond_moi');return /^data:image\/(jpeg|png);base64,[\w+/=]+$/.test(v||'')?v:null};let png=0;const gardeMoi=()=>{for(const [w,q] of [[420,.82],[360,.7],[300,.6]]){const d=tire(w,Math.round(w*1.18)).toDataURL(png?'image/png':'image/jpeg',q);if(d.length<(png?480000:130000)&&L1('fond_moi',d)){draw();ecranMoi();toast('Photo enregistrée.');return}}toast('Plus de place pour cette photo. Retire un fond.')},cadreMaCarte=encadre(gardeMoi,1.18,'Ta photo','Mettre sur ma carte');
 /* Écran de chargement : la photo en largeur, au-dessus du titre. */
@@ -2228,16 +2231,48 @@ function eclaire(u,a,h,cle){if(eclaire.q===cle)return;eclaire.q=cle;const i=new 
  c.globalCompositeOperation='screen';const x=W*(.5+.4*h);if(d){const g=c.createRadialGradient(x,H*.16,0,x,H*.16,W*.8);g.addColorStop(0,`rgba(255,170,90,${.6*d})`);g.addColorStop(1,'rgba(255,120,60,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
  if(n)for(const x of [W*.06,W*.94]){const g=c.createRadialGradient(x,H*.07,0,x,H*.07,W*.6);g.addColorStop(0,`rgba(225,236,255,${.85*n})`);g.addColorStop(.12,`rgba(150,180,255,${.4*n})`);g.addColorStop(1,'rgba(90,120,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
  eclaire.q=0;fondDe.c=cle;fondDe.u=k.toDataURL('image/jpeg',.84);if(D&&page==='home')habille()};i.onerror=()=>{};i.src=u}
+/* Les trois fonds privés restent sur cet appareil, hors des images à partager. */
+let mesFonds={};
+const typesFonds=['push','pull','legs'],fichierFonds='fonds-muscu.json';
+async function fondsMuscu(f){
+ const prochain={},action=f!==undefined;
+ try{
+  const cache=await caches.open('fonds-photo');
+  if(!action){const r=await cache.match(fichierFonds);if(!r)return;f=await r.blob()}
+  if(f){
+   if(f.size>700000)throw Error();
+   const lot=JSON.parse(await f.text());
+   for(const t of typesFonds){
+    if(typeof lot[t]!=='string')throw Error();
+    const octets=atob(lot[t]);
+    if(octets.length>170000||!octets.startsWith('RIFF')||octets.slice(8,12)!=='WEBP')throw Error();
+    const i=new Image();
+    i.src=prochain[t]=URL.createObjectURL(new Blob([Uint8Array.from(octets,c=>c.charCodeAt(0))],{type:'image/webp'}));
+    await i.decode();if(i.naturalWidth!==720||i.naturalHeight!==1367)throw Error();
+   }
+   if(action)await cache.put(fichierFonds,new Response(f));
+  }else await cache.delete(fichierFonds);
+ }catch{
+  Object.values(prochain).forEach(u=>URL.revokeObjectURL(u));
+  if(action)toast(f?'Import impossible. Vérifie le fichier des trois fonds et la place disponible.':'Impossible de retirer les fonds.');
+  return
+ }
+ Object.values(mesFonds).forEach(u=>URL.revokeObjectURL(u));mesFonds=prochain;
+ if(D)draw();
+ if(action&&$('#lotMuscu')){fonds();toast(f?'Trois fonds enregistrés sur ce téléphone.':'Fonds de musculation retirés.')}
+}
 const DEC={},DECORS=['nuit','soir','jour','semaine','push','pull','doue','muscles','piste','sante','sommeil','shape','repas','cartes'],
  photoSeance=t=>({run:'piste',legs:'doue',pull:'pull'}[t]||'push'),
- decorDe=()=>GAS||fond(page)?null:DEC[{week:'semaine',loads:vueP==='muscles'?'muscles':photoSeance(lift),cards:'cartes',sante:health==='nuit'?'sommeil':health==='shape'?'shape':'sante',repas:'repas'}[page]]||null;
+ decorSeance=t=>(!sansPhotos()&&mesFonds[t])||DEC[photoSeance(t)],
+ decorDe=()=>GAS||fond(page)?null:page==='loads'&&vueP!=='muscles'?decorSeance(lift):DEC[{week:'semaine',loads:'muscles',cards:'cartes',sante:health==='nuit'?'sommeil':health==='shape'?'shape':'sante',repas:'repas'}[page]]||null;
 let dernierDecor=0;
-async function decors(){if(GAS||!window.caches||Date.now()-dernierDecor<6e4)return;dernierDecor=Date.now();let n=0;try{caches.delete('decors-1');const c=await caches.open('fonds-photo');await Promise.all(DECORS.filter(k=>!DEC[k]).map(async k=>{const u='photo-'+k+'.webp';try{let r=await c.match(u);if(!r){r=await fetch(u);if(!r.ok||!/^image/.test(r.headers.get('content-type')||''))return;await c.put(u,r.clone())}DEC[k]=URL.createObjectURL(await r.blob());const v={push:'--dch',pull:'--dcp',jambes:'--dcj',piste:'--dcr',soir:'--dcs'}[k];if(v){document.documentElement.style.setProperty(v,'url('+DEC[k]+')');if(k==='push')document.documentElement.classList.add('dch')}n++}catch{}}))}catch{}if(n&&D&&!$('#nav').hidden&&!$('.fant')){const y=scrollY;draw();scrollTo(0,y)}}
+async function decors(){if(GAS||!window.caches||Date.now()-dernierDecor<6e4)return;dernierDecor=Date.now();let n=0;try{caches.delete('decors-1');const c=await caches.open('fonds-photo');await Promise.all(DECORS.filter(k=>!DEC[k]).map(async k=>{const u='photo-'+k+'.webp';try{let r=await c.match(u);if(!r){r=await fetch(u);if(!r.ok||!/^image/.test(r.headers.get('content-type')||''))return;await c.put(u,r.clone())}DEC[k]=URL.createObjectURL(await r.blob());const v={piste:'--dcr',soir:'--dcs'}[k];if(v)document.documentElement.style.setProperty(v,'url('+DEC[k]+')');n++}catch{}}))}catch{}if(n&&D&&!$('#nav').hidden&&!$('.fant')){const y=scrollY;draw();scrollTo(0,y)}}
 function fondDe(k){const p=fond(k);if(k!=='home')return p;
- if(!p&&D){const e=seanceJour(),t=e&&type(e),photo=!e?DEC.soir:t!=='other'&&DEC[photoSeance(t)];if(photo)return photo}
+ if(!p&&D){const e=seanceJour(),t=e&&type(e),photo=!e?DEC.soir:t!=='other'&&decorSeance(t);if(photo)return photo}
  const {a,h}=soleilHaut(Date.now()),q=Math.round(Math.max(-15,Math.min(26,a))),dk=DEC[a>5?'jour':a>-7?'soir':'nuit'];if(!p&&dk)return dk;
  if(p){if(q>8)return p;const cle='p'+q+(h<0)+p.length+p.slice(-40);if(fondDe.c===cle)return fondDe.u;eclaire(p,q,h,cle);return p}
  const cle='s'+q+Math.round(h*8);if(fondDe.c!==cle){fondDe.c=cle;fondDe.u=stadeA(q,h)}return fondDe.u}
+if(!GAS&&window.caches)fondsMuscu();
 decors();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DECORS.some(k=>!DEC[k]))decors()});
 setInterval(()=>{if(D&&!document.hidden&&page==='home'&&!$('#nav').hidden&&!$('.fant'))habille()},6e4);document.addEventListener('visibilitychange',()=>{if(D&&!document.hidden&&page==='home'&&!$('#nav').hidden)habille()});
@@ -2248,7 +2283,15 @@ function fete(R,essai){$('#but')?.remove();if(!R.length)return;const f=document.
  f.onclick=e=>{e.stopPropagation();fin()};addEventListener('keydown',tch,true);document.body.append(f);f.querySelector('button').focus({preventScroll:true});if(calme)return;
  const k=f.firstChild,c=k.getContext('2d'),r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight,t0=performance.now(),Q=['#DA2848','#FFFFFF','#2F5BD8','#74BEFF','#FFC637'],L=Array.from({length:130},(_,i)=>({x:Math.random()*W,y:-20-Math.random()*H*.9,v:120+Math.random()*170,o:Math.random()*7,w:5+Math.random()*6,q:Q[i%5]}));k.width=W*r;k.height=H*r;
  const pas=t=>{if(fini||!f.isConnected)return;const s=(t-t0)/1e3;c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W,H);for(const p of L){const y=p.y+p.v*s;if(y>H+20)continue;c.save();c.translate(p.x+18*Math.sin(s*2+p.o),y);c.rotate(p.o+s*3);c.scale(1,Math.cos(s*5+p.o));c.fillStyle=p.q;c.fillRect(-p.w/2,-p.w/3,p.w,p.w*.66);c.restore()}requestAnimationFrame(pas)};requestAnimationFrame(pas)}
-function habille(){const p=!GAS&&fondDe(page),h=document.documentElement,z=!GAS&&(fond('bas_'+page)||fond('bas')),se=!GAS&&fond('seance');h.classList.toggle('fs',!!se);if(habille.s!==se){habille.s=se;se?h.style.setProperty('--sea','url('+se+')'):h.style.removeProperty('--sea')}h.classList.toggle('fd',!!z);if(habille.z!==z){habille.z=z;z?h.style.setProperty('--bas','url('+z+')'):h.style.removeProperty('--bas')}h.classList.remove('charge');h.classList.toggle('ds',page==='home'&&!!p&&/^blob:/.test(p));h.classList.toggle('photo',!!p);if(p){if(habille.p!==p)h.style.setProperty('--photo','url('+p+')')}else h.style.removeProperty('--photo');habille.p=p}
+function habille(){
+ if(!GAS){
+  const h=document.documentElement;
+  for(const [t,v] of [['push','--dch'],['pull','--dcp'],['legs','--dcj']]){
+   const u=decorSeance(t);if(u!==habille[v]){habille[v]=u;u?h.style.setProperty(v,'url('+u+')'):h.style.removeProperty(v)}
+  }
+  h.classList.toggle('dch',!!habille['--dch'])
+ }
+ const p=!GAS&&fondDe(page),h=document.documentElement,z=!GAS&&(fond('bas_'+page)||fond('bas')),se=!GAS&&fond('seance');h.classList.toggle('fs',!!se);if(habille.s!==se){habille.s=se;se?h.style.setProperty('--sea','url('+se+')'):h.style.removeProperty('--sea')}h.classList.toggle('fd',!!z);if(habille.z!==z){habille.z=z;z?h.style.setProperty('--bas','url('+z+')'):h.style.removeProperty('--bas')}h.classList.remove('charge');h.classList.toggle('lotMuscu',!!mesFonds.push&&Object.values(mesFonds).includes(page==='home'?p:page==='loads'&&decorDe()));h.classList.toggle('ds',page==='home'&&!!p&&/^blob:/.test(p));h.classList.toggle('photo',!!p);if(p){if(habille.p!==p)h.style.setProperty('--photo','url('+p+')')}else h.style.removeProperty('--photo');habille.p=p}
 /* Glisser sur le côté passe à l'onglet voisin. Les bords de l'écran restent au geste de retour de l'iPhone. */
 function aller(k,s,h){const a=tabs.findIndex(q=>q[0]===page),b=tabs.findIndex(q=>q[0]===k),R=document.documentElement,calme=GAS||matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate;s??=Math.sign(b-a);
  /* Fondu : le fond déjà affiché passe devant tel quel (pas de copie à redessiner), le nouveau se prépare derrière, puis l'ancien s'efface. */
@@ -2264,8 +2307,8 @@ addEventListener('touchmove',e=>{if(e.touches.length>1)gl=null;else glisse(e.tou
 const zoome=()=>(window.visualViewport?.scale||1)>1.01;
 function fondu(){if(zoome())return;const H=document.documentElement.clientHeight,m=document.documentElement.scrollHeight-H;$('#fl').style.setProperty('--k',m>20?Math.min(1,Math.max(0,scrollY/Math.min(H*.45,m*.9))).toFixed(3):0)}
 addEventListener('scroll',()=>requestAnimationFrame(fondu),{passive:true});addEventListener('resize',fondu);
-function fonds(){document.body.style.overflow='hidden';$('#sheet').innerHTML='<div class="sheet"><div class="in"><div class="top row"><h1>Fonds</h1><button class="x" data-x aria-label="Fermer">×</button></div><p class="mut" style="margin-bottom:18px">Pour chaque onglet : la photo du haut, et le fond que tu vois en descendant. À l’accueil, la lumière suit l’heure ; sans photo, c’est le stade dessiné. Tout reste dans ton téléphone.</p><p class="mut">Photos de l’appli, recadrées et assombries : Parc des Princes par Zakarie Faibis (CC BY-SA 4.0) et PSGMAG.NET (CC BY 2.0) ; salle et piste par Santeri Viinamäki (CC BY-SA 4.0) ; dos par Abooyeah (CC BY-SA 4.0) ; <a href="https://commons.wikimedia.org/wiki/File:Paris_Saint-Germain_-_Olympique_de_Marseille,_8_f%C3%A9vrier_2026_(133).jpg" target="_blank" rel="noopener" style="color:inherit">Désiré Doué au Parc des Princes</a> par Like tears in rain (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 4.0</a>) ; disques par SAgbley (CC BY-SA 4.0) ; lune par Gregory H. Revera (CC BY-SA 3.0) ; mètre par Pink Sherbet Photography (CC BY 2.0) ; ballon par Wutthichai Charoenburi (CC BY 2.0). Wikimedia Commons.</p>'+(aPhotos()?`<div class="seg" style="margin-bottom:14px"><button data-sansph="0" aria-pressed="${!sansPhotos()}">Mes photos</button><button data-sansph="1" aria-pressed="${sansPhotos()}">Photos du Parc</button></div>`:'')+[...tabs.flatMap(([k,l])=>[[k,l+' : photo du haut'],['bas_'+k,l+' : fond derrière']]),['seance','Séance : fond pendant l’entraînement'],['bas','Fond commun, pour les onglets qui n’ont pas le leur'],['charge','Chargement']].map(([k,l])=>{const v=fond(k,1);return `<div class="sec fo"><span class="vg" style="${v?'background-image:url('+v+')':''}"></span><div><b>${l}</b><div class="row" style="justify-content:start"><button data-fond="${k}">${v?'Changer':'Choisir une photo'}</button>${v?`<button data-retire="${k}">Retirer</button>`:''}</div></div></div>`}).join('')+'<input id="pf" type="file" accept="image/*" hidden></div></div>'}
-document.addEventListener('change',ev=>{const f=ev.target.files?.[0];if(!f)return;if(ev.target.id==='ph')cadreIcone(f);else if(ev.target.id==='pf')(fk==='moi'?(png=f.type==='image/png',cadreMaCarte):fk==='charge'?cadreCharge:/^(bas|seance)/.test(fk)?cadreBas:cadreFond)(f)});
+function fonds(){document.body.style.overflow='hidden';$('#sheet').innerHTML='<div class="sheet"><div class="in"><div class="top row"><h1>Fonds</h1><button class="x" data-x aria-label="Fermer">×</button></div><p class="mut" style="margin-bottom:18px">Pour chaque onglet : la photo du haut, et le fond que tu vois en descendant. À l’accueil, la lumière suit l’heure ; sans photo, c’est le stade dessiné. Tout reste dans ton téléphone.</p><p class="mut">Photos de l’appli, recadrées et assombries : Parc des Princes par Zakarie Faibis (CC BY-SA 4.0) et PSGMAG.NET (CC BY 2.0) ; salle et piste par Santeri Viinamäki (CC BY-SA 4.0) ; dos par Abooyeah (CC BY-SA 4.0) ; <a href="https://commons.wikimedia.org/wiki/File:Paris_Saint-Germain_-_Olympique_de_Marseille,_8_f%C3%A9vrier_2026_(133).jpg" target="_blank" rel="noopener" style="color:inherit">Désiré Doué au Parc des Princes</a> par Like tears in rain (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 4.0</a>) ; disques par SAgbley (CC BY-SA 4.0) ; lune par Gregory H. Revera (CC BY-SA 3.0) ; mètre par Pink Sherbet Photography (CC BY 2.0) ; ballon par Wutthichai Charoenburi (CC BY 2.0). Wikimedia Commons.</p>'+`<div class="sec"><h3>Push, Pull et Jambes</h3><button class="btn pale" data-lot>${mesFonds.push?'Changer les trois fonds':'Importer les trois fonds'}</button><input id="lotMuscu" type="file" accept=".json,application/json" hidden>${mesFonds.push?`<button class="btn text" data-sanslot>Retirer les trois fonds</button>${sansPhotos()?'<p class="mut">Active « Mes photos » pour les afficher.</p>':fond('home')?'<p class="mut">Ta photo d’accueil reste prioritaire.</p>':''}`:''}</div>`+(aPhotos()?`<div class="seg" style="margin-bottom:14px"><button data-sansph="0" aria-pressed="${!sansPhotos()}">Mes photos</button><button data-sansph="1" aria-pressed="${sansPhotos()}">Photos du Parc</button></div>`:'')+[...tabs.flatMap(([k,l])=>[[k,l+' : photo du haut'],['bas_'+k,l+' : fond derrière']]),['seance','Séance : fond pendant l’entraînement'],['bas','Fond commun, pour les onglets qui n’ont pas le leur'],['charge','Chargement']].map(([k,l])=>{const v=fond(k,1);return `<div class="sec fo"><span class="vg" style="${v?'background-image:url('+v+')':''}"></span><div><b>${l}</b><div class="row" style="justify-content:start"><button data-fond="${k}">${v?'Changer':'Choisir une photo'}</button>${v?`<button data-retire="${k}">Retirer</button>`:''}</div></div></div>`}).join('')+'<input id="pf" type="file" accept="image/*" hidden></div></div>'}
+document.addEventListener('change',ev=>{const f=ev.target.files?.[0];if(!f)return;if(ev.target.id==='lotMuscu')fondsMuscu(f);else if(ev.target.id==='ph')cadreIcone(f);else if(ev.target.id==='pf')(fk==='moi'?(png=f.type==='image/png',cadreMaCarte):fk==='charge'?cadreCharge:/^(bas|seance)/.test(fk)?cadreBas:cadreFond)(f)});
 function relieIci(){$('#nav').hidden=true;$('#app').innerHTML='<div class="top"><h1>Poissy</h1><p>Ce téléphone n’est pas relié.</p></div><form class="sec" id="lf" style="display:grid"><h3 style="margin:0">Colle ton lien Poissy</h3><input id="lu" type="text" autocomplete="off" autocapitalize="off" aria-label="Lien Poissy"><button class="btn pale">Relier</button></form><p class="mut">Le lien se crée dans la page Google de Poissy, en bas de l’accueil.</p>'}
 document.addEventListener('submit',ev=>{if(ev.target.id!=='lf')return;const h=($('#lu').value.split('#')[1]||'').trim();history.replaceState(null,'','#'+h);link()?load():toast('Ce lien n’est pas complet.')});
 /* Chargement : on marche dans le tunnel (symétrique : logo, slogan puis effectif sur les deux murs, logo au sol), les portes vitrées s'ouvrent quand les données sont là et on débouche sur la pelouse.
